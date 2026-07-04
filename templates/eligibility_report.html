@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Eligibility Report</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            padding:30px;
+        }
+
+        table{
+
+            width:100%;
+
+            border-collapse:collapse;
+        }
+
+        th,td{
+
+            border:1px solid #ddd;
+
+            padding:10px;
+
+            text-align:center;
+        }
+
+        th{
+
+            background:#2563eb;
+
+            color:white;
+        }
+
+        .eligible{
+
+            color:green;
+
+            font-weight:bold;
+        }
+
+        .not{
+
+            color:red;
+
+            font-weight:bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h2>
+
+Eligibility Report :
+{{ student_id }}
+
+</h2>
+
+<table>
+
+<tr>
+
+<th>Subject Code</th>
+
+<th>Subject Name</th>
+
+<th>Attendance %</th>
+
+<th>Status</th>
+
+</tr>
+
+{% for row in report %}
+
+<tr>
+
+<td>{{ row.subject_code }}</td>
+
+<td>{{ row.subject_name }}</td>
+
+<td>{{ row.percentage }}%</td>
+
+<td>
+
+{% if row.eligible %}
+
+<span class="eligible">
+
+Eligible
+
+</span>
+
+{% else %}
+
+<span class="not">
+
+Not Eligible
+
+</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+
+</html>

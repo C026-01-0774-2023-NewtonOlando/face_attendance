@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<title>Upload Exam</title>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(
+        135deg,
+        #2563eb,
+        #3b82f6,
+        #60a5fa
+    );
+}
+
+/* Upload Card */
+
+.upload-card{
+
+    width:450px;
+    max-width:90%;
+
+    background:white;
+
+    border-radius:25px;
+
+    padding:40px;
+
+    box-shadow:
+    0 20px 40px rgba(0,0,0,.15);
+
+    text-align:center;
+
+}
+
+/* Icon */
+
+.icon{
+
+    width:90px;
+    height:90px;
+
+    margin:auto;
+    margin-bottom:20px;
+
+    border-radius:50%;
+
+    background:
+    linear-gradient(
+        135deg,
+        #2563eb,
+        #60a5fa
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:40px;
+    color:white;
+}
+
+/* Heading */
+
+h2{
+    color:#0f172a;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#64748b;
+    margin-bottom:30px;
+    font-size:14px;
+}
+
+/* File Input */
+
+.file-wrapper{
+    margin-bottom:25px;
+}
+
+input[type="file"]{
+
+    width:100%;
+
+    padding:15px;
+
+    border:2px dashed #cbd5e1;
+
+    border-radius:15px;
+
+    cursor:pointer;
+
+    background:#f8fafc;
+
+    transition:.3s;
+}
+
+input[type="file"]:hover{
+    border-color:#2563eb;
+    background:#eff6ff;
+}
+
+/* Upload Button */
+
+button{
+
+    width:100%;
+
+    padding:15px;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:
+    linear-gradient(
+        90deg,
+        #2563eb,
+        #1d4ed8
+    );
+
+    color:white;
+
+    font-size:16px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+button:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:
+    0 10px 20px rgba(37,99,235,.25);
+
+}
+
+/* Footer Text */
+
+.footer{
+    margin-top:15px;
+    color:#94a3b8;
+    font-size:12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="upload-card">
+
+    <div class="icon">
+        📄
+    </div>
+
+    <h2>
+        Upload Examination PDF
+    </h2>
+
+    <p class="subtitle">
+        Select an examination paper in PDF format and upload it to the system.
+    </p>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+    >
+
+        <div class="file-wrapper">
+
+            <input
+                type="file"
+                name="exam"
+                accept=".pdf"
+                required
+            >
+
+        </div>
+
+        <button type="submit">
+            Upload Exam
+        </button>
+
+    </form>
+
+    <div class="footer">
+        Only PDF files are allowed.
+    </div>
+
+</div>
+
+</body>
+
+</html>

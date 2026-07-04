@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #020617;
+            /* Multi-layered dynamic sapphire gradient */
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(29, 78, 216, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(30, 64, 175, 0.2) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, #070f2e 0%, #020617 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient geometric background shapes for visual depth */
+        .bg-glow-1 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            top: -10%;
+            left: -10%;
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.1) 0%, transparent 70%);
+            bottom: -20%;
+            right: -10%;
+            pointer-events: none;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            padding: 3.5rem 2.75rem;
+            border-radius: 28px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 
+                0 30px 60px -15px rgba(0, 0, 0, 0.6),
+                0 0 50px -10px rgba(59, 130, 246, 0.1);
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+
+        .login-card:hover {
+            border-color: rgba(59, 130, 246, 0.25);
+        }
+
+        /* Clean Header Section */
+        .header-container {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h2 {
+            margin: 0 0 0.5rem 0;
+            color: #ffffff;
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 40%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* Form Controls */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.75rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #38bdf8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 1.1rem 1.25rem;
+            background: rgba(8, 14, 36, 0.7);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 14px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            background: rgba(4, 9, 26, 0.9);
+            border-color: #38bdf8;
+            box-shadow: 
+                0 0 0 4px rgba(56, 189, 248, 0.15),
+                0 0 25px rgba(56, 189, 248, 0.1);
+        }
+
+        /* Premium Interactive Button */
+        input[type="submit"] {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 1rem;
+            box-shadow: 0 4px 20px 0 rgba(29, 78, 216, 0.35);
+        }
+
+        input[type="submit"]:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #60a5fa 0%, #1e40af 100%);
+            box-shadow: 
+                0 10px 25px 0 rgba(29, 78, 216, 0.5),
+                0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        input[type="submit"]:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<div class="login-card">
+    <div class="header-container">
+        <h2>Administrator Login</h2>
+        <p class="subtitle">Secure access portal</p>
+    </div>
+
+    <form action="/admin/login" method="POST">
+        <div class="input-group">
+            <label>Username</label>
+            <input
+                type="text"
+                name="username"
+                required
+                autocomplete="off"
+                placeholder="Enter admin username"
+            >
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                required
+                placeholder="••••••••"
+            >
+        </div>
+
+        <input
+            type="submit"
+            value="Sign In to Dashboard"
+        >
+    </form>
+</div>
+
+</body>
+</html>

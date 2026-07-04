@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Exam Portal</title>
+
+    <style>
+
+        body{
+            background:#eef2f7;
+            font-family:Arial;
+        }
+
+        .box{
+
+            width:450px;
+            margin:120px auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0 3px 12px rgba(0,0,0,0.15);
+
+        }
+
+        input{
+
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+
+        }
+
+        button{
+
+            width:100%;
+            padding:12px;
+            margin-top:20px;
+            background:#16a34a;
+            color:white;
+            border:none;
+            border-radius:6px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>
+        Enter Student ID
+    </h2>
+
+    <form action="{{ url_for('student_exam_details') }}" method="POST"></form>
+
+        <input
+            type="text"
+            name="student_id"
+            placeholder="ST001"
+            required
+        >
+
+        <button type="submit">
+            Continue
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+
+</html>

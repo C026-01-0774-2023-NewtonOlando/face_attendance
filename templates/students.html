@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<title>Students Management</title>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:250px;
+    height:100vh;
+    background:linear-gradient(180deg,#0f172a,#1e293b);
+    color:white;
+    padding:25px;
+    box-shadow:5px 0 25px rgba(0,0,0,0.15);
+}
+
+.sidebar h2{
+    color:#38bdf8;
+    margin-bottom:35px;
+    text-align:center;
+    font-size:24px;
+}
+
+.sidebar a{
+    display:block;
+    text-decoration:none;
+    color:#cbd5e1;
+    padding:12px 15px;
+    margin-bottom:10px;
+    border-radius:10px;
+    transition:.3s;
+    font-weight:500;
+}
+
+.sidebar a:hover{
+    background:#2563eb;
+    color:white;
+    transform:translateX(5px);
+}
+
+.show-btn{
+    width:100%;
+    margin-top:20px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#22c55e;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.show-btn:hover{
+    background:#16a34a;
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.main{
+    margin-left:270px;
+    padding:30px;
+}
+
+.page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.page-title{
+    font-size:32px;
+    color:#0f172a;
+}
+
+.student-count{
+    background:white;
+    padding:15px 25px;
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.08);
+    font-weight:bold;
+    color:#2563eb;
+}
+
+/* =========================
+   SEARCH CARD
+========================= */
+
+.search-card{
+    background:white;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    margin-bottom:25px;
+}
+
+.search-form{
+    display:flex;
+    gap:12px;
+}
+
+.search-form input{
+    flex:1;
+    padding:14px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    font-size:15px;
+    outline:none;
+}
+
+.search-form input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
+}
+
+.search-form button{
+    padding:14px 25px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.search-form button:hover{
+    background:#1d4ed8;
+}
+
+/* =========================
+   TABLE CARD
+========================= */
+
+.table-card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:linear-gradient(90deg,#2563eb,#3b82f6);
+}
+
+th{
+    color:white;
+    padding:18px;
+    text-align:left;
+    font-size:14px;
+    letter-spacing:.5px;
+}
+
+td{
+    padding:18px;
+    border-bottom:1px solid #e5e7eb;
+}
+
+tbody tr{
+    transition:.3s;
+}
+
+tbody tr:hover{
+    background:#f8fafc;
+}
+
+/* =========================
+   STATUS BADGES
+========================= */
+
+.eligible{
+    background:#dcfce7;
+    color:#15803d;
+    padding:8px 14px;
+    border-radius:50px;
+    font-weight:600;
+    display:inline-block;
+}
+
+.not-eligible{
+    background:#fee2e2;
+    color:#dc2626;
+    padding:8px 14px;
+    border-radius:50px;
+    font-weight:600;
+    display:inline-block;
+}
+
+/* =========================
+   ATTENDANCE %
+========================= */
+
+.attendance{
+    font-weight:700;
+    color:#2563eb;
+}
+
+/* =========================
+   PROFILE BUTTON
+========================= */
+
+.student-link{
+    text-decoration:none;
+    background:#2563eb;
+    color:white;
+    padding:10px 15px;
+    border-radius:10px;
+    font-size:14px;
+    transition:.3s;
+    display:inline-block;
+}
+
+.student-link:hover{
+    background:#1d4ed8;
+    transform:translateY(-2px);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:200px;
+    }
+
+    .main{
+        margin-left:220px;
+    }
+
+    .search-form{
+        flex-direction:column;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <h2>Face System</h2>
+
+    <a href="/admin/dashboard">
+        Dashboard
+    </a>
+
+    <a href="/students">
+        Students
+    </a>
+
+    <a href="/attendance">
+        Attendance
+    </a>
+
+    <a href="/register">
+        Register Student
+    </a>
+
+    <a href="/admin/logout">
+        Logout
+    </a>
+
+    <a href="/students">
+        <button class="show-btn">
+            Show All Students
+        </button>
+    </a>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <div class="page-header">
+
+        <h1 class="page-title">
+            Students Management
+        </h1>
+
+        <div class="student-count">
+            Total Students: {{ students|length }}
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="search-card">
+
+        <form
+            method="GET"
+            action="/students"
+            class="search-form"
+        >
+
+            <input
+                type="text"
+                name="search"
+                placeholder="🔍 Search Student ID or Name..."
+                value="{{ search }}"
+            >
+
+            <button type="submit">
+                Search
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="table-card">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Course</th>
+                    <th>Year</th>
+                    <th>Attendance</th>
+                    <th>Exam Status</th>
+                    <th>Profile</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for s in students %}
+
+                <tr>
+
+                    <td>{{ s.student_id }}</td>
+
+                    <td>
+                        <strong>
+                            {{ s.full_name }}
+                        </strong>
+                    </td>
+
+                    <td>{{ s.course }}</td>
+
+                    <td>{{ s.year }}</td>
+
+                    <td class="attendance">
+                        {{ s.attendance_percentage }}%
+                    </td>
+
+                    <td>
+
+                        {% if s.eligible %}
+
+                            <span class="eligible">
+                                Eligible
+                            </span>
+
+                        {% else %}
+
+                            <span class="not-eligible">
+                                Not Eligible
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a
+                            class="student-link"
+                            href="/student/{{ s.student_id }}"
+                        >
+                            View Profile
+                        </a>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

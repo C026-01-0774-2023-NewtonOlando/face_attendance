@@ -1,0 +1,232 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Face Attendance System</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+
+            background:linear-gradient(
+                -45deg,
+                #0f172a,
+                #1e3a8a,
+                #2563eb,
+                #3b82f6
+            );
+
+            background-size:400% 400%;
+            animation:gradientBG 12s ease infinite;
+            overflow:hidden;
+        }
+
+        @keyframes gradientBG{
+            0%{
+                background-position:0% 50%;
+            }
+            50%{
+                background-position:100% 50%;
+            }
+            100%{
+                background-position:0% 50%;
+            }
+        }
+
+        .container{
+
+            width:550px;
+            max-width:90%;
+
+            padding:45px;
+
+            background:rgba(255,255,255,0.12);
+            backdrop-filter:blur(20px);
+
+            border:1px solid rgba(255,255,255,0.2);
+
+            border-radius:25px;
+
+            text-align:center;
+
+            box-shadow:
+                0 15px 40px rgba(0,0,0,0.35),
+                0 0 25px rgba(59,130,246,0.4);
+
+            animation:fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn{
+            from{
+                opacity:0;
+                transform:translateY(20px);
+            }
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .logo{
+            font-size:60px;
+            margin-bottom:15px;
+        }
+
+        .system-badge{
+
+            display:inline-block;
+
+            padding:8px 18px;
+
+            margin-bottom:25px;
+
+            background:rgba(255,255,255,0.15);
+
+            color:white;
+
+            border-radius:30px;
+
+            font-size:13px;
+
+            letter-spacing:1px;
+
+            border:1px solid rgba(255,255,255,0.2);
+        }
+
+        h1{
+            color:white;
+            font-size:34px;
+            font-weight:700;
+            margin-bottom:10px;
+            letter-spacing:1px;
+        }
+
+        h3{
+            color:#dbeafe;
+            font-size:17px;
+            font-weight:400;
+            margin-bottom:40px;
+        }
+
+        .btn{
+
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:12px;
+
+            width:100%;
+
+            text-decoration:none;
+
+            padding:18px;
+
+            margin-top:20px;
+
+            border-radius:12px;
+
+            color:white;
+
+            font-size:18px;
+
+            font-weight:600;
+
+            transition:all .3s ease;
+        }
+
+        .student{
+            background:linear-gradient(
+                135deg,
+                #2563eb,
+                #3b82f6
+            );
+        }
+
+        .student:hover{
+            transform:translateY(-4px);
+            box-shadow:0 10px 25px rgba(37,99,235,0.45);
+        }
+
+        .admin{
+            background:linear-gradient(
+                135deg,
+                #16a34a,
+                #22c55e
+            );
+        }
+
+        .admin:hover{
+            transform:translateY(-4px);
+            box-shadow:0 10px 25px rgba(34,197,94,0.45);
+        }
+
+        .footer{
+            margin-top:35px;
+            color:#e5e7eb;
+            font-size:14px;
+            border-top:1px solid rgba(255,255,255,0.2);
+            padding-top:20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="logo">🎓</div>
+
+        <div class="system-badge">
+            SMART ATTENDANCE PLATFORM
+        </div>
+
+        <h1>
+            FACE ATTENDANCE SYSTEM
+        </h1>
+
+        <h3>
+            Facial Recognition Based Class Attendance
+        </h3>
+
+        <a
+        href="/student"
+            class="btn student"
+        >
+            🎓 Student Portal
+        </a>
+
+        <a
+            href="/admin/login"
+            class="btn admin"
+        >
+            👨‍💼 Admin Login
+        </a>
+
+        <div class="footer">
+            University Face Attendance & Exam Eligibility System
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+```

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Exam Portal</title>
+
+    <style>
+
+        body{
+
+            background:#eef2f7;
+            font-family:Arial;
+            margin:0;
+            padding:40px;
+
+        }
+
+        h1{
+
+            text-align:center;
+            color:#1f2937;
+
+        }
+
+        .student{
+
+            text-align:center;
+            margin-bottom:30px;
+            font-size:18px;
+
+        }
+
+        .card{
+
+            width:700px;
+
+            margin:25px auto;
+
+            background:white;
+
+            border-radius:10px;
+
+            padding:25px;
+
+            box-shadow:0 3px 10px rgba(0,0,0,0.15);
+
+        }
+
+        h2{
+
+            margin-top:0;
+
+        }
+
+        .eligible{
+
+            color:green;
+
+            font-weight:bold;
+
+            font-size:18px;
+
+        }
+
+        .noteligible{
+
+            color:red;
+
+            font-weight:bold;
+
+            font-size:18px;
+
+        }
+
+        .btn{
+
+            display:inline-block;
+
+            margin-top:15px;
+
+            background:#16a34a;
+
+            color:white;
+
+            padding:12px 25px;
+
+            text-decoration:none;
+
+            border-radius:6px;
+
+        }
+
+        .btn:hover{
+
+            background:#15803d;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>
+
+Available Examinations
+
+</h1>
+
+<div class="student">
+
+Student ID:
+<b>{{ student_id }}</b>
+
+</div>
+
+{% if exams|length == 0 %}
+
+<div class="card">
+
+<h2>
+
+No examinations have been uploaded.
+
+</h2>
+
+</div>
+
+{% endif %}
+
+
+{% for item in exams %}
+
+<div class="card">
+
+<h2>
+
+{{ item.exam.exam_title }}
+
+</h2>
+
+<p>
+
+<b>Subject Code:</b>
+
+{{ item.exam.subject_code }}
+
+</p>
+
+<p>
+
+<b>Minimum Attendance:</b>
+
+{{ item.exam.minimum_percentage }}%
+
+</p>
+
+
+{% if item.eligible %}
+
+<p class="eligible">
+
+✅ Eligible
+
+</p>
+
+<a
+
+href="/uploads/{{ item.exam.pdf_file }}"
+
+target="_blank"
+
+class="btn"
+
+>
+
+Download Exam
+
+</a>
+
+{% else %}
+
+<p class="noteligible">
+
+❌ Not Eligible
+
+</p>
+
+<p>
+
+Attendance:
+{{ item.attendance }}%
+
+</p>
+
+<p>
+
+Required:
+{{ item.required }}%
+
+</p>
+
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+</body>
+
+</html>

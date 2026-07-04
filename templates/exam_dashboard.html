@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Eligibility</title>
+</head>
+
+<body>
+
+<h2>Exam Eligibility Dashboard</h2>
+
+<table border="1">
+    <tr>
+        <th>Student ID</th>
+        <th>Attended</th>
+        <th>Total</th>
+        <th>Percentage</th>
+        <th>Status</th>
+    </tr>
+
+    {% for r in results %}
+    <tr>
+        <td>{{ r.student_id }}</td>
+        <td>{{ r.eligibility.attended }}</td>
+        <td>{{ r.eligibility.total }}</td>
+        <td>{{ r.eligibility.percentage }}%</td>
+        <td>
+            {% if r.eligibility.eligible %}
+                ✅ ELIGIBLE
+            {% else %}
+                ❌ NOT ELIGIBLE
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>

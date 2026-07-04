@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<title>Student Profile</title>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#eef2ff,#f8fafc);
+    min-height:100vh;
+    padding:30px;
+}
+
+/* ==========================
+   MAIN CONTAINER
+========================== */
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+/* ==========================
+   PROFILE HEADER
+========================== */
+
+.profile-card{
+
+    background:white;
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+
+    margin-bottom:30px;
+
+}
+
+/* Left Side */
+
+.student-info{
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.avatar{
+
+    width:110px;
+    height:110px;
+
+    border-radius:50%;
+
+    background:linear-gradient(
+        135deg,
+        #2563eb,
+        #60a5fa
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+    font-size:40px;
+    font-weight:bold;
+
+    box-shadow:0 10px 20px rgba(37,99,235,.25);
+}
+
+.student-details h1{
+    color:#0f172a;
+    margin-bottom:10px;
+    font-size:34px;
+}
+
+.student-details p{
+    color:#64748b;
+    margin:6px 0;
+    font-size:15px;
+}
+
+/* ==========================
+   ATTENDANCE SUMMARY
+========================== */
+
+.attendance-card{
+
+    background:linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+    );
+
+    color:white;
+
+    padding:30px;
+
+    border-radius:20px;
+
+    text-align:center;
+
+    min-width:240px;
+
+    box-shadow:0 10px 25px rgba(37,99,235,.25);
+
+}
+
+.attendance-card h3{
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.attendance-percentage{
+    font-size:42px;
+    font-weight:bold;
+}
+
+/* ==========================
+   SUBJECT SECTION
+========================== */
+
+.section-title{
+    font-size:28px;
+    margin-bottom:20px;
+    color:#0f172a;
+}
+
+/* ==========================
+   TABLE CARD
+========================== */
+
+.table-card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+}
+
+/* ==========================
+   TABLE
+========================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:linear-gradient(
+        90deg,
+        #2563eb,
+        #3b82f6
+    );
+}
+
+th{
+    color:white;
+    padding:18px;
+    text-align:left;
+    font-size:14px;
+    letter-spacing:.5px;
+}
+
+td{
+    padding:18px;
+    border-bottom:1px solid #e5e7eb;
+    color:#334155;
+}
+
+tbody tr{
+    transition:.3s;
+}
+
+tbody tr:hover{
+    background:#f8fafc;
+}
+
+/* ==========================
+   ATTENDANCE BADGE
+========================== */
+
+.percent{
+    font-weight:bold;
+    color:#2563eb;
+}
+
+/* ==========================
+   STATUS PILLS
+========================== */
+
+.eligible{
+
+    background:#dcfce7;
+    color:#15803d;
+
+    padding:8px 15px;
+    border-radius:50px;
+
+    font-weight:600;
+    display:inline-block;
+}
+
+.not-eligible{
+
+    background:#fee2e2;
+    color:#dc2626;
+
+    padding:8px 15px;
+    border-radius:50px;
+
+    font-weight:600;
+    display:inline-block;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+
+@media(max-width:900px){
+
+    .profile-card{
+        flex-direction:column;
+        gap:25px;
+        text-align:center;
+    }
+
+    .student-info{
+        flex-direction:column;
+    }
+
+    table{
+        font-size:13px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- PROFILE HEADER -->
+
+    <div class="profile-card">
+
+        <div class="student-info">
+
+            <div class="avatar">
+                {{ student.full_name[0] }}
+            </div>
+
+            <div class="student-details">
+
+                <h1>
+                    {{ student.full_name }}
+                </h1>
+
+                <p>
+                    <strong>Student ID:</strong>
+                    {{ student.student_id }}
+                </p>
+
+                <p>
+                    <strong>Course:</strong>
+                    {{ student.course }}
+                </p>
+
+                <p>
+                    <strong>Year:</strong>
+                    {{ student.year }}
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="attendance-card">
+
+            <h3>
+                Overall Attendance
+            </h3>
+
+            <div class="attendance-percentage">
+                {{ overall_percentage }}%
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUBJECT BREAKDOWN -->
+
+    <h2 class="section-title">
+        Subject Breakdown
+    </h2>
+
+    <div class="table-card">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Code</th>
+                    <th>Subject</th>
+                    <th>Attendance %</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for item in report %}
+
+                <tr>
+
+                    <td>
+                        {{ item.subject_code }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ item.subject_name }}
+                        </strong>
+                    </td>
+
+                    <td class="percent">
+                        {{ item.percentage }}%
+                    </td>
+
+                    <td>
+
+                        {% if item.eligible %}
+
+                            <span class="eligible">
+                                Eligible
+                            </span>
+
+                        {% else %}
+
+                            <span class="not-eligible">
+                                Not Eligible
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>
