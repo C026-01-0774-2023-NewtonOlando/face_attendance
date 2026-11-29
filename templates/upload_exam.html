@@ -2,217 +2,206 @@
 <html lang="en">
 
 <head>
+    <title>Upload Exam</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Upload Exam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6, #60a5fa);
+        }
 
-<style>
+        .upload-card {
+            width: 500px;
+            max-width: 100%;
+            background: white;
+            border-radius: 25px;
+            padding: 36px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-}
+        .icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #60a5fa);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            color: white;
+        }
 
-body{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
+        h2 {
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
 
-    background:
-    linear-gradient(
-        135deg,
-        #2563eb,
-        #3b82f6,
-        #60a5fa
-    );
-}
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
 
-/* Upload Card */
+        .form-group {
+            text-align: left;
+            margin-bottom: 14px;
+        }
 
-.upload-card{
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
 
-    width:450px;
-    max-width:90%;
+        .form-row .form-group {
+            flex: 1;
+        }
 
-    background:white;
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
 
-    border-radius:25px;
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f8fafc;
+            outline: none;
+            transition: 0.2s;
+        }
 
-    padding:40px;
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus {
+            border-color: #2563eb;
+            background: white;
+        }
 
-    box-shadow:
-    0 20px 40px rgba(0,0,0,.15);
+        .file-wrapper {
+            margin: 18px 0 22px;
+            text-align: left;
+        }
 
-    text-align:center;
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 15px;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: 0.3s;
+        }
 
-}
+        input[type="file"]:hover {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
 
-/* Icon */
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
 
-.icon{
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+        }
 
-    width:90px;
-    height:90px;
-
-    margin:auto;
-    margin-bottom:20px;
-
-    border-radius:50%;
-
-    background:
-    linear-gradient(
-        135deg,
-        #2563eb,
-        #60a5fa
-    );
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    font-size:40px;
-    color:white;
-}
-
-/* Heading */
-
-h2{
-    color:#0f172a;
-    margin-bottom:10px;
-}
-
-.subtitle{
-    color:#64748b;
-    margin-bottom:30px;
-    font-size:14px;
-}
-
-/* File Input */
-
-.file-wrapper{
-    margin-bottom:25px;
-}
-
-input[type="file"]{
-
-    width:100%;
-
-    padding:15px;
-
-    border:2px dashed #cbd5e1;
-
-    border-radius:15px;
-
-    cursor:pointer;
-
-    background:#f8fafc;
-
-    transition:.3s;
-}
-
-input[type="file"]:hover{
-    border-color:#2563eb;
-    background:#eff6ff;
-}
-
-/* Upload Button */
-
-button{
-
-    width:100%;
-
-    padding:15px;
-
-    border:none;
-
-    border-radius:15px;
-
-    background:
-    linear-gradient(
-        90deg,
-        #2563eb,
-        #1d4ed8
-    );
-
-    color:white;
-
-    font-size:16px;
-    font-weight:bold;
-
-    cursor:pointer;
-
-    transition:.3s;
-}
-
-button:hover{
-
-    transform:translateY(-2px);
-
-    box-shadow:
-    0 10px 20px rgba(37,99,235,.25);
-
-}
-
-/* Footer Text */
-
-.footer{
-    margin-top:15px;
-    color:#94a3b8;
-    font-size:12px;
-}
-
-</style>
-
+        .footer {
+            margin-top: 15px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="upload-card">
+    <div class="upload-card">
+        <div class="icon">📄</div>
 
-    <div class="icon">
-        📄
-    </div>
+        <h2>Schedule &amp; Upload Exam</h2>
+        <p class="subtitle">Upload an examination PDF. Leave date and time blank to open immediately.</p>
 
-    <h2>
-        Upload Examination PDF
-    </h2>
+        <form action="/admin/upload_exam" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Exam Title</label>
+                <input type="text" name="exam_title" placeholder="e.g., CAT 1 - Computer Vision" required>
+            </div>
 
-    <p class="subtitle">
-        Select an examination paper in PDF format and upload it to the system.
-    </p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Subject Code</label>
+                    <input type="text" name="subject_code" placeholder="e.g., CCS 3101" required>
+                </div>
 
-    <form
-        method="POST"
-        enctype="multipart/form-data"
-    >
+                <div class="form-group">
+                    <label>Min Attendance (%)</label>
+                    <input type="number" name="minimum_percentage" value="70" min="0" max="100" required>
+                </div>
+            </div>
 
-        <div class="file-wrapper">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Exam Date (Optional)</label>
+                    <input type="date" name="exam_date">
+                </div>
 
-            <input
-                type="file"
-                name="exam"
-                accept=".pdf"
-                required
-            >
+                <div class="form-group">
+                    <label>Start Time (Optional)</label>
+                    <input type="time" name="start_time">
+                </div>
+            </div>
 
+            <div class="form-group">
+                <label>Duration in Minutes (Optional)</label>
+                <input type="number" name="duration_minutes" placeholder="e.g., 60" min="5">
+            </div>
+
+            <div class="file-wrapper">
+                <label>Examination PDF</label>
+                <input type="file" name="pdf_file" accept=".pdf" required>
+            </div>
+
+            <button type="submit">Upload &amp; Publish Exam</button>
+        </form>
+
+        <div class="footer">
+            Uploading a new PDF for an existing subject automatically replaces the previous one.
         </div>
-
-        <button type="submit">
-            Upload Exam
-        </button>
-
-    </form>
-
-    <div class="footer">
-        Only PDF files are allowed.
     </div>
-
-</div>
 
 </body>
 

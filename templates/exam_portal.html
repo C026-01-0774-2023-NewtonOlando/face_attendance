@@ -1,213 +1,723 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-
-    <title>Exam Portal</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Portal | AI Proctored</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-
-        body{
-
-            background:#eef2f7;
-            font-family:Arial;
-            margin:0;
-            padding:40px;
-
+        :root {
+            --ink: #0f172a;
+            --muted: #64748b;
+            --surface: rgba(255, 255, 255, 0.88);
+            --border: rgba(15, 23, 42, 0.08);
+            --indigo: #4f46e5;
+            --violet: #7c3aed;
+            --emerald: #059669;
+            --emerald-soft: #d1fae5;
+            --rose: #e11d48;
+            --rose-soft: #ffe4e6;
+            --amber: #d97706;
+            --amber-soft: #fef3c7;
         }
 
-        h1{
-
-            text-align:center;
-            color:#1f2937;
-
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
-        .student{
-
-            text-align:center;
-            margin-bottom:30px;
-            font-size:18px;
-
+        body {
+            min-height: 100vh;
+            color: var(--ink);
+            background-color: #f6f7fb;
+            background-image:
+                radial-gradient(at 6% 8%, rgba(79, 70, 229, 0.14) 0px, transparent 42%),
+                radial-gradient(at 94% 10%, rgba(124, 58, 237, 0.12) 0px, transparent 40%),
+                radial-gradient(at 50% 96%, rgba(16, 185, 129, 0.12) 0px, transparent 45%);
+            padding: 28px 24px 64px;
+            user-select: none;
         }
 
-        .card{
-
-            width:700px;
-
-            margin:25px auto;
-
-            background:white;
-
-            border-radius:10px;
-
-            padding:25px;
-
-            box-shadow:0 3px 10px rgba(0,0,0,0.15);
-
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
         }
 
-        h2{
-
-            margin-top:0;
-
+        /* Hero Header */
+        .hero {
+            background: linear-gradient(120deg, #1e1b4b 0%, #4338ca 52%, #6d28d9 100%);
+            border-radius: 26px;
+            padding: 30px 36px;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 20px 45px -15px rgba(67, 56, 202, 0.45);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .eligible{
-
-            color:green;
-
-            font-weight:bold;
-
-            font-size:18px;
-
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+            top: -80px;
+            right: -50px;
+            pointer-events: none;
         }
 
-        .noteligible{
-
-            color:red;
-
-            font-weight:bold;
-
-            font-size:18px;
-
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
         }
 
-        .btn{
-
-            display:inline-block;
-
-            margin-top:15px;
-
-            background:#16a34a;
-
-            color:white;
-
-            padding:12px 25px;
-
-            text-decoration:none;
-
-            border-radius:6px;
-
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
         }
 
-        .btn:hover{
-
-            background:#15803d;
-
+        .hero p {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 14px;
+            margin-top: 6px;
         }
 
+        .student-pill {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 12px 20px;
+            border-radius: 16px;
+            text-align: right;
+            z-index: 1;
+        }
+
+        .student-pill span {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            opacity: 0.8;
+        }
+
+        .student-pill b {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+
+        /* Exam Cards Grid */
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 22px;
+            margin-bottom: 34px;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.09);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .subject-pill {
+            background: #eef2ff;
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-ok { background: var(--emerald-soft); color: var(--emerald); }
+        .badge-no { background: var(--rose-soft); color: var(--rose); }
+        .badge-wait { background: var(--amber-soft); color: var(--amber); }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .progress-wrap {
+            margin-top: 8px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .bar-track {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .fill-good { background: linear-gradient(90deg, #10b981, #059669); }
+        .fill-bad { background: linear-gradient(90deg, #fb7185, #e11d48); }
+
+        .btn {
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #6d28d9);
+            color: #ffffff;
+            box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.45);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #ffffff;
+            width: auto;
+            padding: 10px 18px;
+        }
+
+        .btn-locked {
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .empty-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 50px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        /* Proctored Exam Workspace */
+        #exam-workspace {
+            display: none;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 24px 55px rgba(15, 23, 42, 0.14);
+            margin-top: 20px;
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .workspace-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.6); }
+            70% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+        }
+
+        .workspace-body {
+            display: flex;
+            gap: 22px;
+            align-items: flex-start;
+        }
+
+        .webcam-panel {
+            width: 300px;
+            flex-shrink: 0;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .cam-frame {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid #cbd5e1;
+            background: #0f172a;
+            margin: 12px 0 14px;
+            transition: border-color 0.25s ease;
+        }
+
+        .cam-frame.verified { border-color: var(--emerald); }
+        .cam-frame.alert { border-color: var(--rose); }
+
+        #webcam {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        #status-msg {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            background: #eef2ff;
+            color: var(--indigo);
+        }
+
+        .proctor-rules {
+            margin-top: 14px;
+            text-align: left;
+            font-size: 12px;
+            color: var(--muted);
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            line-height: 1.6;
+        }
+
+        .pdf-panel {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #pdf-viewer {
+            width: 100%;
+            height: 700px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: none;
+            background: #f8fafc;
+        }
+
+        #locked-msg {
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(145deg, #f8fafc, #eef2ff);
+            border: 2px dashed #c7d2fe;
+            color: #475569;
+            border-radius: 16px;
+            gap: 12px;
+        }
+
+        .lock-icon {
+            font-size: 44px;
+        }
+
+        @media (max-width: 900px) {
+            .workspace-body { flex-direction: column; }
+            .webcam-panel { width: 100%; }
+            #pdf-viewer, #locked-msg { height: 520px; }
+        }
     </style>
-
 </head>
 
-<body>
+<body oncontextmenu="return false;">
 
-<h1>
+    <div class="container">
 
-Available Examinations
+        <!-- Hero Header -->
+        <div class="hero">
+            <div>
+                <div class="hero-tag">🛡️ AI Face-Proctored Portal</div>
+                <h1>Available Examinations</h1>
+                <p>Select an eligible paper below. Continuous facial verification is required while viewing.</p>
+            </div>
+            <div class="student-pill">
+                <span>Logged-In Student ID</span>
+                <b id="expected-id">{{ student_id }}</b>
+            </div>
+        </div>
 
-</h1>
+        <!-- Empty State -->
+        {% if exams|length == 0 %}
+        <div class="empty-card">
+            <h2>No examinations have been uploaded yet.</h2>
+            <p style="margin-top:8px;">Check back once your lecturer publishes an exam paper.</p>
+        </div>
+        {% endif %}
 
-<div class="student">
+        <!-- Exam Cards -->
+        <div class="exam-grid">
+            {% for item in exams %}
+            <div class="card">
+                <div>
+                    <div class="card-top">
+                        <span class="subject-pill">{{ item.exam.subject_code }}</span>
+                        {% if not item.eligible %}
+                            <span class="badge badge-no">Not Eligible</span>
+                        {% elif item.time_status == 'upcoming' %}
+                            <span class="badge badge-wait">Scheduled</span>
+                        {% elif item.time_status == 'expired' %}
+                            <span class="badge badge-no">Closed</span>
+                        {% else %}
+                            <span class="badge badge-ok">Eligible &amp; Open</span>
+                        {% endif %}
+                    </div>
 
-Student ID:
-<b>{{ student_id }}</b>
+                    <h2>{{ item.exam.exam_title }}</h2>
 
-</div>
+                    <div class="meta-box">
+                        <div><b>🗓️ Schedule:</b> {{ item.schedule_label }}</div>
+                        <div><b>📊 Minimum Required:</b> {{ item.exam.minimum_percentage }}%</div>
+                    </div>
 
-{% if exams|length == 0 %}
+                    <div class="progress-wrap">
+                        <div class="progress-labels">
+                            <span>Your Attendance</span>
+                            <span>{{ item.attendance }}% / {{ item.required }}%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill {{ 'fill-good' if item.eligible else 'fill-bad' }}"
+                                 style="width: {{ item.attendance if item.attendance <= 100 else 100 }}%;"></div>
+                        </div>
+                    </div>
+                </div>
 
-<div class="card">
+                <div>
+                    {% if not item.eligible %}
+                        <button class="btn btn-locked" disabled>🔒 Attendance Below Threshold</button>
+                    {% elif item.time_status == 'upcoming' %}
+                        <button class="btn btn-locked" disabled>⏳ Exam Not Yet Open</button>
+                    {% elif item.time_status == 'expired' %}
+                        <button class="btn btn-locked" disabled>🔒 Exam Window Closed</button>
+                    {% else %}
+                        <button class="btn btn-primary"
+                                onclick="openExamVerification('{{ item.exam.id }}', '{{ item.exam.subject_code }}', '{{ item.exam.pdf_file }}', '{{ item.exam.exam_title }}')">
+                            📸 Launch Proctored Exam
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
 
-<h2>
+        <!-- Proctored Workspace -->
+        <div id="exam-workspace">
+            <div class="workspace-header">
+                <div class="workspace-title-group">
+                    <h2 id="active-exam-title">Exam Verification</h2>
+                    <span id="proctor-badge" class="live-pill" style="display:none;">
+                        <span class="pulse-dot"></span> AI Proctoring Active
+                    </span>
+                </div>
+                <button class="btn btn-danger" onclick="closeExam('Exam closed by student.')">Close Exam</button>
+            </div>
 
-No examinations have been uploaded.
+            <div class="workspace-body">
+                <div class="webcam-panel">
+                    <div style="font-size:13px; color:#64748b;">Verified Identity</div>
+                    <div style="font-size:16px; font-weight:800; color:#0f172a;">{{ student_id }}</div>
 
-</h2>
+                    <div class="cam-frame" id="cam-frame">
+                        <video id="webcam" autoplay playsinline></video>
+                    </div>
+                    <canvas id="canvas" style="display:none;"></canvas>
 
-</div>
+                    <button id="unlock-btn" class="btn btn-success" onclick="verifyFace(true)">
+                        Verify Face to Unlock
+                    </button>
 
-{% endif %}
+                    <div id="status-msg">Initializing camera...</div>
 
+                    <div class="proctor-rules">
+                        <b>Proctoring Rules:</b><br>
+                        • Keep your face clearly visible.<br>
+                        • Leaving the frame closes the exam.<br>
+                        • Another person's face closes the exam.<br>
+                        • Do not switch browser tabs.
+                    </div>
+                </div>
 
-{% for item in exams %}
+                <div class="pdf-panel">
+                    <div id="locked-msg">
+                        <div class="lock-icon">🔒</div>
+                        <h3>Examination Paper Locked</h3>
+                        <p>Position your face inside the webcam frame and click <b>"Verify Face to Unlock"</b>.</p>
+                    </div>
+                    <iframe id="pdf-viewer" src=""></iframe>
+                </div>
+            </div>
+        </div>
 
-<div class="card">
+    </div>
 
-<h2>
+    <script>
+        let currentExamId = null;
+        let currentSubjectCode = "";
+        let currentPdfFile = "";
+        let videoStream = null;
+        let proctorInterval = null;
+        let examUnlocked = false;
+        const expectedStudentId = "{{ student_id }}";
 
-{{ item.exam.exam_title }}
+        // Block Print (Ctrl+P), Save (Ctrl+S), and View Source (Ctrl+U)
+        document.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && ["p", "s", "u"].includes(e.key.toLowerCase())) {
+                e.preventDefault();
+            }
+        });
 
-</h2>
+        // Auto-close if student switches away from the exam tab
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden && examUnlocked) {
+                closeExam("❌ PROCTORING ALERT: Tab switch detected! Exam closed for security.");
+            }
+        });
 
-<p>
+        function setStatus(text, type) {
+            const box = document.getElementById("status-msg");
+            const frame = document.getElementById("cam-frame");
+            box.innerText = text;
+            frame.classList.remove("verified", "alert");
 
-<b>Subject Code:</b>
+            if (type === "ok") {
+                box.style.background = "#d1fae5";
+                box.style.color = "#059669";
+                frame.classList.add("verified");
+            } else if (type === "err") {
+                box.style.background = "#ffe4e6";
+                box.style.color = "#e11d48";
+                frame.classList.add("alert");
+            } else {
+                box.style.background = "#eef2ff";
+                box.style.color = "#4f46e5";
+            }
+        }
 
-{{ item.exam.subject_code }}
+        async function openExamVerification(examId, subjectCode, pdfFile, examTitle) {
+            currentExamId = examId;
+            currentSubjectCode = subjectCode;
+            currentPdfFile = pdfFile;
+            examUnlocked = false;
 
-</p>
+            document.getElementById("active-exam-title").innerText = examTitle;
+            document.getElementById("exam-workspace").style.display = "block";
+            document.getElementById("proctor-badge").style.display = "none";
+            document.getElementById("pdf-viewer").style.display = "none";
+            document.getElementById("pdf-viewer").src = "";
+            document.getElementById("locked-msg").style.display = "flex";
+            document.getElementById("unlock-btn").style.display = "inline-flex";
+            setStatus("Starting webcam...", "info");
 
-<p>
+            document.getElementById("exam-workspace").scrollIntoView({ behavior: "smooth" });
 
-<b>Minimum Attendance:</b>
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById("webcam").srcObject = videoStream;
+                setStatus("Camera ready. Click verify.", "info");
+            } catch (err) {
+                setStatus("❌ Webcam access denied.", "err");
+            }
+        }
 
-{{ item.exam.minimum_percentage }}%
+        async function verifyFace(isInitial) {
+            const video = document.getElementById("webcam");
+            const canvas = document.getElementById("canvas");
 
-</p>
+            if (!video.videoWidth) return;
 
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0);
+            const imageData = canvas.toDataURL("image/jpeg");
 
-{% if item.eligible %}
+            if (isInitial) setStatus("Verifying identity...", "info");
 
-<p class="eligible">
+            try {
+                const response = await fetch("/api/verify_exam_face", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        image: imageData,
+                        student_id: expectedStudentId,
+                        exam_id: currentExamId,
+                        subject_code: currentSubjectCode,
+                        is_initial: isInitial
+                    })
+                });
 
-✅ Eligible
+                const result = await response.json();
 
-</p>
+                if (result.verified) {
+                    const timeStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    setStatus(`✅ Verified (${result.student_id}) • ${timeStr}`, "ok");
 
-<a
+                    if (isInitial && !examUnlocked) {
+                        examUnlocked = true;
+                        document.getElementById("unlock-btn").style.display = "none";
+                        document.getElementById("locked-msg").style.display = "none";
+                        document.getElementById("proctor-badge").style.display = "inline-flex";
 
-href="/uploads/{{ item.exam.pdf_file }}"
+                        const viewer = document.getElementById("pdf-viewer");
+                        viewer.src = "/uploads/" + currentPdfFile + "#toolbar=0&navpanes=0";
+                        viewer.style.display = "block";
 
-target="_blank"
+                        clearInterval(proctorInterval);
+                        proctorInterval = setInterval(() => verifyFace(false), 3000);
+                    }
+                } else {
+                    if (examUnlocked) {
+                        closeExam("❌ PROCTORING ALERT: " + result.message);
+                    } else {
+                        setStatus("❌ " + result.message, "err");
+                    }
+                }
+            } catch (err) {
+                if (examUnlocked) closeExam("❌ Connection lost. Exam closed for security.");
+            }
+        }
 
-class="btn"
+        function closeExam(alertMessage) {
+            clearInterval(proctorInterval);
+            examUnlocked = false;
 
->
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
 
-Download Exam
+            document.getElementById("proctor-badge").style.display = "none";
+            document.getElementById("pdf-viewer").src = "";
+            document.getElementById("pdf-viewer").style.display = "none";
+            document.getElementById("exam-workspace").style.display = "none";
 
-</a>
-
-{% else %}
-
-<p class="noteligible">
-
-❌ Not Eligible
-
-</p>
-
-<p>
-
-Attendance:
-{{ item.attendance }}%
-
-</p>
-
-<p>
-
-Required:
-{{ item.required }}%
-
-</p>
-
-{% endif %}
-
-</div>
-
-{% endfor %}
+            if (alertMessage) alert(alertMessage);
+        }
+    </script>
 
 </body>
-
 </html>

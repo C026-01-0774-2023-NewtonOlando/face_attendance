@@ -1,39 +1,647 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Exam Eligibility</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Eligibility Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --ink: #0f172a;
+            --muted: #64748b;
+            --surface: rgba(255, 255, 255, 0.86);
+            --border: rgba(15, 23, 42, 0.08);
+            --indigo: #4f46e5;
+            --violet: #7c3aed;
+            --emerald: #059669;
+            --emerald-soft: #d1fae5;
+            --rose: #e11d48;
+            --rose-soft: #ffe4e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--ink);
+            background-color: #f6f7fb;
+            background-image:
+                radial-gradient(at 8% 10%, rgba(99, 102, 241, 0.16) 0px, transparent 42%),
+                radial-gradient(at 92% 12%, rgba(236, 72, 153, 0.12) 0px, transparent 40%),
+                radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.12) 0px, transparent 45%);
+            padding: 36px 24px 64px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* Creative Hero Header */
+        .hero {
+            background: linear-gradient(120deg, #312e81 0%, #4f46e5 52%, #7c3aed 100%);
+            border-radius: 26px;
+            padding: 34px 38px;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 20px 45px -15px rgba(79, 70, 229, 0.45);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+            top: -90px;
+            right: -60px;
+            pointer-events: none;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.82);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            z-index: 1;
+        }
+
+        .btn {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-white {
+            background: #ffffff;
+            color: #312e81;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Bento KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 24px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+            transition: transform 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+        }
+
+        .kpi-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .c-indigo { color: var(--indigo); }
+        .c-emerald { color: var(--emerald); }
+        .c-rose { color: var(--rose); }
+
+        /* Filter & Search Bar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            max-width: 380px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 14px;
+            color: var(--ink);
+            outline: none;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            color: var(--muted);
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .pill-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pill-btn.active {
+            background: var(--ink);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 22px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--muted);
+            background: rgba(248, 250, 252, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 22px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(79, 70, 229, 0.04);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Student Avatar + ID */
+        .student-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+            color: var(--indigo);
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .student-id {
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .fraction-pill {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #334155;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* Visual Progress Bar */
+        .progress-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 170px;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .fill-good { background: linear-gradient(90deg, #10b981, #059669); }
+        .fill-bad { background: linear-gradient(90deg, #fb7185, #e11d48); }
+
+        .pct-val {
+            font-weight: 800;
+            font-size: 13px;
+            min-width: 48px;
+            text-align: right;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-ok {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .badge-no {
+            background: var(--rose-soft);
+            color: var(--rose);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--muted);
+            font-size: 14px;
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero { padding: 26px; }
+        }
+
+        @media (max-width: 560px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 
 <body>
 
-<h2>Exam Eligibility Dashboard</h2>
+    <div class="container">
 
-<table border="1">
-    <tr>
-        <th>Student ID</th>
-        <th>Attended</th>
-        <th>Total</th>
-        <th>Percentage</th>
-        <th>Status</th>
-    </tr>
+        <!-- Creative Hero Banner -->
+        <div class="hero">
+            <div>
+                <div class="hero-tag">✨ Academic Clearance</div>
+                <h1>Exam Eligibility Dashboard</h1>
+                <p>Real-time student attendance clearance overview &bull; Updated <span id="liveDate"></span></p>
+            </div>
+            <div class="hero-actions">
+                <button class="btn btn-glass" onclick="exportCSV()">Export CSV</button>
+                <button class="btn btn-white" onclick="exportPDF()">Download PDF</button>
+            </div>
+        </div>
 
-    {% for r in results %}
-    <tr>
-        <td>{{ r.student_id }}</td>
-        <td>{{ r.eligibility.attended }}</td>
-        <td>{{ r.eligibility.total }}</td>
-        <td>{{ r.eligibility.percentage }}%</td>
-        <td>
-            {% if r.eligibility.eligible %}
-                ✅ ELIGIBLE
-            {% else %}
-                ❌ NOT ELIGIBLE
-            {% endif %}
-        </td>
-    </tr>
-    {% endfor %}
+        <!-- Bento KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Total Students</span>
+                    <span class="kpi-dot" style="background:#4f46e5;"></span>
+                </div>
+                <div class="kpi-value c-indigo" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Cleared / Eligible</span>
+                    <span class="kpi-dot" style="background:#059669;"></span>
+                </div>
+                <div class="kpi-value c-emerald" id="kpiEligible">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Not Eligible</span>
+                    <span class="kpi-dot" style="background:#e11d48;"></span>
+                </div>
+                <div class="kpi-value c-rose" id="kpiNotEligible">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-label">Average Attendance</span>
+                    <span class="kpi-dot" style="background:#7c3aed;"></span>
+                </div>
+                <div class="kpi-value" id="kpiAvg">0%</div>
+            </div>
+        </div>
 
-</table>
+        <!-- Search & Filter Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Search by Student ID..." onkeyup="applyFilters()">
+            </div>
+            <div class="filter-pills">
+                <button class="pill-btn active" onclick="setFilter('all', this)">All</button>
+                <button class="pill-btn" onclick="setFilter('eligible', this)">Eligible</button>
+                <button class="pill-btn" onclick="setFilter('not-eligible', this)">Not Eligible</button>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-card">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Classes Attended</th>
+                            <th>Total Classes</th>
+                            <th>Attendance Rate</th>
+                            <th>Eligibility Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr class="elig-row"
+                            data-id="{{ r.student_id }}"
+                            data-attended="{{ r.eligibility.attended }}"
+                            data-total="{{ r.eligibility.total }}"
+                            data-pct="{{ r.eligibility.percentage }}"
+                            data-status="{{ 'eligible' if r.eligibility.eligible else 'not-eligible' }}">
+                            <td>
+                                <div class="student-cell">
+                                    <div class="avatar">{{ (r.student_id|string)[:2]|upper }}</div>
+                                    <span class="student-id">{{ r.student_id }}</span>
+                                </div>
+                            </td>
+                            <td><span class="fraction-pill">{{ r.eligibility.attended }}</span></td>
+                            <td><span class="fraction-pill">{{ r.eligibility.total }}</span></td>
+                            <td>
+                                <div class="progress-cell">
+                                    <div class="bar-track">
+                                        <div class="bar-fill {{ 'fill-good' if r.eligibility.eligible else 'fill-bad' }}"
+                                             style="width: {{ r.eligibility.percentage if r.eligibility.percentage <= 100 else 100 }}%;"></div>
+                                    </div>
+                                    <span class="pct-val">{{ r.eligibility.percentage }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if r.eligibility.eligible %}
+                                    <span class="status-badge badge-ok">Eligible</span>
+                                {% else %}
+                                    <span class="status-badge badge-no">Not Eligible</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="empty-state" id="emptyState">No student records match your current search or filter.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentFilter = "all";
+
+        document.getElementById("liveDate").innerText = new Date().toLocaleDateString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        function setFilter(status, btn) {
+            currentFilter = status;
+            document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = document.getElementById("searchInput").value.toLowerCase();
+            const rows = document.querySelectorAll(".elig-row");
+
+            let visible = 0, eligible = 0, notEligible = 0, sumPct = 0;
+
+            rows.forEach(row => {
+                const id = row.dataset.id.toLowerCase();
+                const status = row.dataset.status;
+                const pct = parseFloat(row.dataset.pct) || 0;
+
+                const okSearch = id.includes(q);
+                const okStatus = currentFilter === "all" || status === currentFilter;
+
+                if (okSearch && okStatus) {
+                    row.style.display = "";
+                    visible++;
+                    sumPct += pct;
+                    if (status === "eligible") eligible++;
+                    else notEligible++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            document.getElementById("kpiTotal").innerText = visible;
+            document.getElementById("kpiEligible").innerText = eligible;
+            document.getElementById("kpiNotEligible").innerText = notEligible;
+            document.getElementById("kpiAvg").innerText = visible ? (sumPct / visible).toFixed(1) + "%" : "0%";
+            document.getElementById("emptyState").style.display = visible === 0 ? "block" : "none";
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(49, 46, 129);
+            doc.rect(0, 0, 210, 30, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(17);
+            doc.setFont("helvetica", "bold");
+            doc.text("EXAM ELIGIBILITY REPORT", 14, 15);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 23);
+
+            const body = [];
+            document.querySelectorAll(".elig-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    body.push([
+                        row.dataset.id,
+                        row.dataset.attended,
+                        row.dataset.total,
+                        row.dataset.pct + "%",
+                        row.dataset.status === "eligible" ? "ELIGIBLE" : "NOT ELIGIBLE"
+                    ]);
+                }
+            });
+
+            doc.autoTable({
+                startY: 38,
+                head: [['Student ID', 'Attended', 'Total', 'Percentage', 'Status']],
+                body: body,
+                theme: 'grid',
+                headStyles: { fillColor: [79, 70, 229], textColor: 255 },
+                styles: { fontSize: 10, cellPadding: 4 }
+            });
+
+            doc.save(`Exam_Eligibility_${new Date().toISOString().slice(0, 10)}.pdf`);
+        }
+
+        function exportCSV() {
+            let csv = "Student ID,Attended,Total,Percentage,Status\n";
+            document.querySelectorAll(".elig-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    const st = row.dataset.status === "eligible" ? "Eligible" : "Not Eligible";
+                    csv += `"${row.dataset.id}","${row.dataset.attended}","${row.dataset.total}","${row.dataset.pct}%","${st}"\n`;
+                }
+            });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+            link.download = `Exam_Eligibility_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+        }
+
+        window.onload = applyFilters;
+    </script>
 
 </body>
 </html>

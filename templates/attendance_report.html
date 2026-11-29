@@ -1,195 +1,701 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Attendance Report</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Eligibility Report | Admin</title>
 
-<style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+    <!-- jsPDF & AutoTable for Professional Client-Side PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-body{
-    background: linear-gradient(135deg, #eef2f7, #f8fafc);
-    min-height:100vh;
-}
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #2563eb;
+            --sidebar-bg: #0f172a;
+            --bg-main: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+        }
 
-/* Sidebar */
-.sidebar{
-    width:240px;
-    height:100vh;
-    background: linear-gradient(180deg, #1f2a40, #111827);
-    color:white;
-    position:fixed;
-    padding:25px 20px;
-    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
 
-.sidebar h2{
-    margin-bottom:30px;
-    font-size:22px;
-    letter-spacing:1px;
-    color:#60a5fa;
-}
+        body {
+            background: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+        }
 
-.sidebar a{
-    display:block;
-    color:#cbd5e1;
-    text-decoration:none;
-    margin:14px 0;
-    padding:10px 12px;
-    border-radius:8px;
-    transition:0.3s;
-}
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
 
-.sidebar a:hover{
-    background:#2563eb;
-    color:white;
-    transform: translateX(5px);
-}
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #60a5fa;
+            margin-bottom: 35px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #1e293b;
+        }
 
-/* Main */
-.main{
-    margin-left:260px;
-    padding:30px;
-}
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            margin: 6px 0;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
 
-/* Title */
-h1{
-    margin-bottom:20px;
-    color:#111827;
-    font-size:28px;
-}
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--primary-light);
+            color: white;
+            transform: translateX(4px);
+        }
 
-/* Table container */
-.table-container{
-    background:white;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 10px 25px rgba(0,0,0,0.08);
-}
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #1e293b;
+        }
 
-/* Table */
-table{
-    width:100%;
-    border-collapse:collapse;
-}
+        .sidebar-footer a {
+            color: #f87171;
+        }
 
-th{
-    background: linear-gradient(90deg, #2563eb, #1d4ed8);
-    color:white;
-    text-align:left;
-    padding:14px;
-    font-size:14px;
-}
+        .sidebar-footer a:hover {
+            background: #7f1d1d;
+            color: white;
+        }
 
-td{
-    padding:14px;
-    border-bottom:1px solid #eee;
-    color:#374151;
-    font-size:14px;
-}
+        /* Main Content */
+        .main {
+            margin-left: 250px;
+            flex: 1;
+            padding: 32px 36px;
+        }
 
-/* Row hover */
-tr:hover td{
-    background:#f1f5f9;
-}
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
 
-/* Status badges */
-.good{
-    display:inline-block;
-    padding:6px 10px;
-    border-radius:20px;
-    background:#dcfce7;
-    color:#16a34a;
-    font-weight:600;
-    font-size:12px;
-}
+        .page-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
 
-.bad{
-    display:inline-block;
-    padding:6px 10px;
-    border-radius:20px;
-    background:#fee2e2;
-    color:#dc2626;
-    font-weight:600;
-    font-size:12px;
-}
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
 
-/* Responsive */
-@media (max-width: 768px){
-    .sidebar{
-        width:180px;
-    }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
 
-    .main{
-        margin-left:200px;
-        padding:15px;
-    }
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
 
-    th, td{
-        font-size:12px;
-    }
-}
-</style>
+        .btn-primary {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
 
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+            color: var(--text-dark);
+        }
+
+        .kpi-value.green { color: var(--success); }
+        .kpi-value.red { color: var(--danger); }
+        .kpi-value.blue { color: var(--primary-light); }
+
+        /* Controls Bar */
+        .controls-bar {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 12px 12px 0 0;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .search-input,
+        .filter-select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            background: #f8fafc;
+            color: var(--text-dark);
+        }
+
+        .search-input {
+            width: 280px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: var(--primary-light);
+            background: white;
+        }
+
+        .record-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 0 0 12px 12px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 14px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .student-id-link {
+            font-weight: 600;
+            color: var(--primary-light);
+            text-decoration: none;
+        }
+
+        .student-id-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Progress Bar */
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 140px;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .progress-fill.good-bar { background: var(--success); }
+        .progress-fill.bad-bar { background: var(--danger); }
+
+        .pct-text {
+            font-weight: 600;
+            font-size: 13px;
+            min-width: 45px;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .badge-good {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge-bad {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* Row Action Buttons */
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .btn-sm:hover {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 200px; }
+            .main { margin-left: 200px; padding: 20px; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .search-input { width: 100%; }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="sidebar">
+    <div class="sidebar">
+        <div class="sidebar-brand">Face Attendance AI</div>
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/students">Students</a>
+        <a href="/attendance">Attendance Logs</a>
+        <a href="/attendance/report" class="active">Eligibility Reports</a>
+        <a href="/admin/subjects">Subjects</a>
+        <div class="sidebar-footer">
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
 
-<h2>Face System</h2>
+    <div class="main">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1>Attendance Eligibility Report</h1>
+                <div class="page-subtitle">Minimum threshold for exam eligibility: <strong>70%</strong> &bull; Generated <span id="live-date"></span></div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+                <button class="btn btn-primary" onclick="exportFullPDF()">Download Full PDF Report</button>
+            </div>
+        </div>
 
-<a href="/admin/dashboard">Dashboard</a>
-<a href="/students">Students</a>
-<a href="/attendance">Attendance</a>
-<a href="/attendance/report">Reports</a>
-<a href="/admin/subjects">Subjects</a>
+        <!-- KPI Summary Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Students</div>
+                <div class="kpi-value" id="kpi-total">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Exam Eligible (&ge;70%)</div>
+                <div class="kpi-value green" id="kpi-eligible">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Not Eligible (&lt;70%)</div>
+                <div class="kpi-value red" id="kpi-not-eligible">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Class Average</div>
+                <div class="kpi-value blue" id="kpi-average">0%</div>
+            </div>
+        </div>
 
-</div>
+        <!-- Search & Filter Controls -->
+        <div class="controls-bar">
+            <div class="search-group">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by Student ID, Name, or Course..." onkeyup="filterTable()">
+                <select id="statusFilter" class="filter-select" onchange="filterTable()">
+                    <option value="all">All Statuses</option>
+                    <option value="eligible">Eligible Only</option>
+                    <option value="not-eligible">Not Eligible (Defaulters)</option>
+                </select>
+            </div>
+            <div class="record-count" id="recordCount">Showing 0 records</div>
+        </div>
 
-<div class="main">
+        <!-- Data Table -->
+        <div class="table-container">
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Course</th>
+                        <th>Attendance Rate</th>
+                        <th>Exam Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for s in report %}
+                    <tr class="student-row"
+                        data-id="{{ s.student_id }}"
+                        data-name="{{ s.full_name }}"
+                        data-course="{{ s.course }}"
+                        data-pct="{{ s.percentage }}"
+                        data-status="{{ 'eligible' if s.eligible else 'not-eligible' }}">
+                        <td>
+                            <a href="/student/profile/{{ s.student_id }}" class="student-id-link">{{ s.student_id }}</a>
+                        </td>
+                        <td><strong>{{ s.full_name }}</strong></td>
+                        <td>{{ s.course }}</td>
+                        <td>
+                            <div class="progress-wrapper">
+                                <div class="progress-track">
+                                    <div class="progress-fill {{ 'good-bar' if s.eligible else 'bad-bar' }}"
+                                         style="width: {{ s.percentage if s.percentage <= 100 else 100 }}%;"></div>
+                                </div>
+                                <span class="pct-text">{{ s.percentage }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if s.eligible %}
+                                <span class="badge badge-good">Eligible</span>
+                            {% else %}
+                                <span class="badge badge-bad">Not Eligible</span>
+                            {% endif %}
+                        </td>
+                        <td class="action-cell">
+                            <a href="/student/profile/{{ s.student_id }}" class="btn-sm">Profile</a>
+                            <button class="btn-sm" onclick="exportStudentPDF('{{ s.student_id }}', '{{ s.full_name }}', '{{ s.course }}', '{{ s.percentage }}', {{ 'true' if s.eligible else 'false' }})">
+                                PDF Slip
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState">No student records match your current filter.</div>
+        </div>
+    </div>
 
-<h1>Attendance Report</h1>
+    <script>
+        // Set formatted date
+        document.getElementById("live-date").innerText = new Date().toLocaleDateString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
 
-<div class="table-container">
+        // Calculate KPIs and filter table
+        function filterTable() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const statusFilter = document.getElementById("statusFilter").value;
+            const rows = document.querySelectorAll(".student-row");
 
-<table>
+            let visibleCount = 0;
+            let eligibleCount = 0;
+            let notEligibleCount = 0;
+            let totalPct = 0;
 
-<tr>
-<th>Student ID</th>
-<th>Name</th>
-<th>Course</th>
-<th>Attendance %</th>
-<th>Status</th>
-</tr>
+            rows.forEach(row => {
+                const id = row.dataset.id.toLowerCase();
+                const name = row.dataset.name.toLowerCase();
+                const course = row.dataset.course.toLowerCase();
+                const status = row.dataset.status;
+                const pct = parseFloat(row.dataset.pct) || 0;
 
-{% for s in report %}
+                const matchesSearch = id.includes(query) || name.includes(query) || course.includes(query);
+                const matchesStatus = statusFilter === "all" || status === statusFilter;
 
-<tr>
-<td>{{ s.student_id }}</td>
-<td>{{ s.full_name }}</td>
-<td>{{ s.course }}</td>
-<td>{{ s.percentage }}%</td>
-<td>
-    {% if s.eligible %}
-        <span class="good">Eligible</span>
-    {% else %}
-        <span class="bad">Not Eligible</span>
-    {% endif %}
-</td>
-</tr>
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = "";
+                    visibleCount++;
+                    totalPct += pct;
+                    if (status === "eligible") eligibleCount++;
+                    else notEligibleCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
 
-{% endfor %}
+            document.getElementById("kpi-total").innerText = visibleCount;
+            document.getElementById("kpi-eligible").innerText = eligibleCount;
+            document.getElementById("kpi-not-eligible").innerText = notEligibleCount;
+            document.getElementById("kpi-average").innerText = visibleCount > 0 ? (totalPct / visibleCount).toFixed(1) + "%" : "0%";
+            document.getElementById("recordCount").innerText = `Showing ${visibleCount} of ${rows.length} students`;
+            document.getElementById("emptyState").style.display = visibleCount === 0 ? "block" : "none";
+        }
 
-</table>
+        // Export Full (or Filtered) Class Report as Official PDF
+        function exportFullPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const now = new Date().toLocaleString();
 
-</div>
+            // Header Banner
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 32, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(18);
+            doc.setFont("helvetica", "bold");
+            doc.text("OFFICIAL ATTENDANCE ELIGIBILITY REPORT", 14, 16);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Generated: ${now}  |  Minimum Eligibility Threshold: 70%`, 14, 24);
 
-</div>
+            // Summary Box
+            const total = document.getElementById("kpi-total").innerText;
+            const eligible = document.getElementById("kpi-eligible").innerText;
+            const notEligible = document.getElementById("kpi-not-eligible").innerText;
+            const avg = document.getElementById("kpi-average").innerText;
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(10);
+            doc.text(`Total Students: ${total}    |    Eligible: ${eligible}    |    Not Eligible: ${notEligible}    |    Average: ${avg}`, 14, 42);
+
+            // Collect currently visible rows (respects active filter!)
+            const tableData = [];
+            document.querySelectorAll(".student-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    tableData.push([
+                        row.dataset.id,
+                        row.dataset.name,
+                        row.dataset.course,
+                        row.dataset.pct + "%",
+                        row.dataset.status === "eligible" ? "ELIGIBLE" : "NOT ELIGIBLE"
+                    ]);
+                }
+            });
+
+            doc.autoTable({
+                startY: 48,
+                head: [['Student ID', 'Full Name', 'Course', 'Attendance', 'Status']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+                styles: { fontSize: 9, cellPadding: 4 },
+                didParseCell: function(data) {
+                    if (data.section === 'body' && data.column.index === 4) {
+                        if (data.cell.raw === 'ELIGIBLE') {
+                            data.cell.styles.textColor = [22, 163, 74];
+                            data.cell.styles.fontStyle = 'bold';
+                        } else {
+                            data.cell.styles.textColor = [220, 38, 38];
+                            data.cell.styles.fontStyle = 'bold';
+                        }
+                    }
+                }
+            });
+
+            // Footer & Signature Line
+            const finalY = doc.lastAutoTable.finalY + 20;
+            if (finalY < 270) {
+                doc.setDrawColor(150);
+                doc.line(14, finalY, 80, finalY);
+                doc.setFontSize(9);
+                doc.setTextColor(100);
+                doc.text("Lecturer / Academic Registrar Signature", 14, finalY + 5);
+            }
+
+            doc.save(`Attendance_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+        }
+
+        // Export Individual Student Eligibility Slip as PDF
+        function exportStudentPDF(id, name, course, pct, isEligible) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const now = new Date().toLocaleString();
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 30, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("STUDENT EXAM ELIGIBILITY STATEMENT", 14, 15);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Issued: ${now}  |  Biometric Face Recognition Attendance System`, 14, 23);
+
+            doc.autoTable({
+                startY: 42,
+                head: [['Field', 'Student Record']],
+                body: [
+                    ['Student ID', id],
+                    ['Full Name', name],
+                    ['Course / Program', course],
+                    ['Overall Attendance', pct + '%'],
+                    ['Required Minimum', '70%'],
+                    ['Examination Status', isEligible ? 'ELIGIBLE TO SIT EXAMS' : 'NOT ELIGIBLE (BELOW THRESHOLD)']
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [37, 99, 235] },
+                styles: { fontSize: 11, cellPadding: 6 },
+                didParseCell: function(data) {
+                    if (data.section === 'body' && data.row.index === 5 && data.column.index === 1) {
+                        data.cell.styles.textColor = isEligible ? [22, 163, 74] : [220, 38, 38];
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+            });
+
+            const y = doc.lastAutoTable.finalY + 25;
+            doc.setDrawColor(150);
+            doc.line(14, y, 85, y);
+            doc.line(125, y, 196, y);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text("Head of Department / Lecturer", 14, y + 5);
+            doc.text("Official Stamp & Date", 125, y + 5);
+
+            doc.save(`Eligibility_Slip_${id}.pdf`);
+        }
+
+        // Export Visible Rows to CSV
+        function exportCSV() {
+            let csv = "Student ID,Full Name,Course,Attendance %,Status\n";
+            document.querySelectorAll(".student-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    const status = row.dataset.status === "eligible" ? "Eligible" : "Not Eligible";
+                    csv += `"${row.dataset.id}","${row.dataset.name}","${row.dataset.course}","${row.dataset.pct}%","${status}"\n`;
+                }
+            });
+
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Attendance_Report_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        }
+
+        // Initialize on load
+        window.onload = filterTable;
+    </script>
 
 </body>
 </html>

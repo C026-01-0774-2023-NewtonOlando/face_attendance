@@ -1,555 +1,602 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Face Attendance AI</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Admin Dashboard</title>
-    ```css
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-    
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-    
-    *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-        font-family:'Poppins',sans-serif;
-    }
-    
-    body{
-        background:#f1f5f9;
-        color:#1e293b;
-    }
-    
-    /* SIDEBAR */
-    
-    .sidebar{
-    
-        position:fixed;
-    
-        width:260px;
-        height:100vh;
-    
-        background:
-        linear-gradient(
-            180deg,
-            #0f172a,
-            #1e293b
-        );
-    
-        padding:25px;
-    
-        box-shadow:
-        5px 0 25px rgba(0,0,0,.15);
-    }
-    
-    .sidebar h2{
-    
-        color:#60a5fa;
-    
-        margin-bottom:30px;
-    
-        text-align:center;
-    
-        font-size:24px;
-    }
-    
-    .sidebar a{
-    
-        display:block;
-    
-        color:#cbd5e1;
-    
-        text-decoration:none;
-    
-        padding:14px 16px;
-    
-        margin-bottom:10px;
-    
-        border-radius:12px;
-    
-        transition:.3s;
-    }
-    
-    .sidebar a:hover{
-    
-        background:#2563eb;
-    
-        color:white;
-    
-        transform:translateX(5px);
-    }
-    
-    /* MAIN */
-    
-    .main{
-    
-        margin-left:280px;
-    
-        padding:30px;
-    }
-    
-    .main h1{
-    
-        font-size:34px;
-    
-        margin-bottom:20px;
-    
-        color:#0f172a;
-    }
-    
-    .main h2{
-    
-        margin:25px 0 15px;
-    
-        color:#1e293b;
-    }
-    
-    /* DASHBOARD CARDS */
-    
-    .cards{
-    
-        display:grid;
-    
-        grid-template-columns:
-        repeat(auto-fit,minmax(250px,1fr));
-    
-        gap:20px;
-    
-        margin-bottom:25px;
-    }
-    
-    .card{
-    
-        background:white;
-    
-        padding:25px;
-    
-        border-radius:20px;
-    
-        box-shadow:
-        0 10px 30px rgba(0,0,0,.08);
-    
-        transition:.3s;
-    
-        border-left:5px solid #2563eb;
-    }
-    
-    .card:hover{
-    
-        transform:translateY(-5px);
-    
-        box-shadow:
-        0 15px 35px rgba(0,0,0,.12);
-    }
-    
-    .card h3{
-    
-        font-size:15px;
-    
-        color:#64748b;
-    }
-    
-    .value{
-    
-        margin-top:10px;
-    
-        font-size:32px;
-    
-        font-weight:700;
-    
-        color:#2563eb;
-    }
-    
-    /* EXAM CARD */
-    
-    .exam-card{
-    
-        background:white;
-    
-        padding:25px;
-    
-        border-radius:20px;
-    
-        box-shadow:
-        0 10px 30px rgba(0,0,0,.08);
-    
-        margin-bottom:25px;
-    }
-    
-    /* BUTTONS */
-    
-    .btn{
-    
-        display:inline-block;
-    
-        padding:12px 22px;
-    
-        text-decoration:none;
-    
-        border-radius:12px;
-    
-        color:white;
-    
-        font-weight:600;
-    
-        margin-right:10px;
-    
-        transition:.3s;
-    }
-    
-    .btn:hover{
-    
-        transform:translateY(-2px);
-    }
-    
-    .on{
-    
-        background:
-        linear-gradient(
-            135deg,
-            #16a34a,
-            #22c55e
-        );
-    }
-    
-    .off{
-    
-        background:
-        linear-gradient(
-            135deg,
-            #dc2626,
-            #ef4444
-        );
-    }
-    
-    /* TABLES */
-    
-    table{
-    
-        width:100%;
-    
-        border-collapse:collapse;
-    
-        background:white;
-    
-        border-radius:20px;
-    
-        overflow:hidden;
-    
-        box-shadow:
-        0 10px 30px rgba(0,0,0,.08);
-    
-        margin-bottom:25px;
-    }
-    
-    th{
-    
-        background:
-        linear-gradient(
-            135deg,
-            #2563eb,
-            #3b82f6
-        );
-    
-        color:white;
-    
-        text-align:left;
-    
-        padding:15px;
-    }
-    
-    td{
-    
-        padding:14px;
-    
-        border-bottom:1px solid #e5e7eb;
-    }
-    
-    tr:hover{
-    
-        background:#f8fafc;
-    }
-    
-    /* STATUS */
-    
-    .status-on{
-    
-        color:#16a34a;
-    
-        font-weight:700;
-    }
-    
-    .status-off{
-    
-        color:#dc2626;
-    
-        font-weight:700;
-    }
-    
-    /* CHARTS */
-    
-    .chart-container{
-    
-        background:white;
-    
-        border-radius:20px;
-    
-        padding:20px;
-    
-        box-shadow:
-        0 10px 30px rgba(0,0,0,.08);
-    
-        max-width:100%;
-    
-        margin-bottom:25px;
-    }
-    
-    /* ALERT CARD */
-    
-    .card p{
-    
-        margin-bottom:10px;
-    
-        line-height:1.7;
-    }
-    
-    /* SCROLLBAR */
-    
-    ::-webkit-scrollbar{
-        width:10px;
-    }
-    
-    ::-webkit-scrollbar-track{
-        background:#e2e8f0;
-    }
-    
-    ::-webkit-scrollbar-thumb{
-        background:#3b82f6;
-        border-radius:10px;
-    }
-    
-    /* RESPONSIVE */
-    
-    @media(max-width:900px){
-    
-        .sidebar{
-            width:100%;
-            height:auto;
-            position:relative;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
-    
-        .main{
-            margin-left:0;
-            padding:20px;
+
+        body {
+            background-color: #060b19;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-    
-        .cards{
-            grid-template-columns:1fr;
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow-y: auto;
         }
-    }
-    
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .sidebar h2 {
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(37, 99, 235, 0.15);
+            color: #ffffff;
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateX(4px);
+        }
+
+        .sidebar a.logout {
+            margin-top: auto;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .sidebar a.logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ffffff;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 260px;
+            padding: 36px 40px 60px;
+            max-width: 1400px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .main h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .session-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #93c5fd;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            margin: 30px 0 14px;
+        }
+
+        /* DASHBOARD CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .value {
+            margin-top: 10px;
+            font-size: 32px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+
+        .value.emerald { color: #34d399; }
+        .value.rose { color: #fb7185; }
+        .value.amber { color: #fbbf24; }
+
+        /* EXAM CONTROL & QUICK ACTIONS */
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .exam-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            padding: 26px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .exam-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            width: fit-content;
+        }
+
+        .status-on {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-off {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            text-decoration: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-on {
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-off {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 8px 20px -5px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.4);
+        }
+
+        /* CHARTS GRID */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .chart-container {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .chart-container h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 18px;
+        }
+
+        /* TABLES */
+        .table-wrapper {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-x: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(30, 41, 59, 0.9);
+            color: #94a3b8;
+            text-align: left;
+            padding: 15px 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+        .low-badge {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .profile-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .profile-link:hover { text-decoration: underline; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+
+        @media(max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .main {
+                margin-left: 0;
+                padding: 24px 20px;
+            }
+        }
     </style>
-    ```
-    
+</head>
 
-<div class="sidebar">
-    <h2>Face System</h2>
-    <a href="/admin/dashboard">Dashboard</a>
-    <a href="/students">Students</a>
-    <a href="/attendance">Attendance</a>
-    <a href="/register">Register Student</a>
-    <a href="/admin/logout">Logout</a>
-    <a href="/admin/subjects">Subjects</a>
-</div>
+<body>
 
-<div class="main">
-    <h1>Admin Dashboard</h1>
-
-    <h2>Attendance Analytics</h2>
-    <div class="cards">
-        <div class="card">
-            <h3>Average Attendance</h3>
-            <div class="value">{{ average_attendance }}%</div>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">🎓</div>
+            <h2>Face System</h2>
         </div>
-
-        <div class="card">
-            <h3>Highest Attendance</h3>
-            <div class="value">{{ highest_attendance }}%</div>
-        </div>
-
-        <div class="card">
-            <h3>Lowest Attendance</h3>
-            <div class="value">{{ lowest_attendance }}%</div>
+        <div class="nav-links">
+            <a href="/admin/dashboard" class="active">📊 Dashboard</a>
+            <a href="/students">👨‍🎓 Students</a>
+            <a href="/attendance">📸 Class Attendance</a>
+            <a href="/admin/exam_attendance">📝 Exam Attendance</a>
+            <a href="/attendance/report">📄 Eligibility Reports</a>
+            <a href="/admin/upload_exam">📤 Upload Exam</a>
+            <a href="/register">➕ Register Student</a>
+            <a href="/admin/subjects">📚 Subjects</a>
+            <a href="/admin/logout" class="logout">🚪 Logout</a>
         </div>
     </div>
 
-    <h2>Exam Eligibility Statistics</h2>
-    <div class="cards">
-        <div class="card">
-            <h3>Eligible Students</h3>
-            <div class="value">{{ eligible_students }}</div>
+    <div class="main">
+        <div class="page-header">
+            <h1>Admin Dashboard</h1>
+            <div class="session-pill">
+                🟢 Active Session: {{ active_session }}
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Not Eligible</h3>
-            <div class="value">{{ not_eligible_students }}</div>
+        <!-- Attendance Analytics -->
+        <div class="section-title">Attendance Analytics</div>
+        <div class="cards">
+            <div class="card">
+                <h3>Average Attendance</h3>
+                <div class="value">{{ average_attendance }}%</div>
+            </div>
+
+            <div class="card">
+                <h3>Highest Attendance</h3>
+                <div class="value emerald">{{ highest_attendance }}%</div>
+            </div>
+
+            <div class="card">
+                <h3>Lowest Attendance</h3>
+                <div class="value rose">{{ lowest_attendance }}%</div>
+            </div>
+        </div>
+
+        <!-- System Overview -->
+        <div class="section-title">Exam Eligibility &amp; System Overview</div>
+        <div class="cards">
+            <div class="card">
+                <h3>Eligible Students</h3>
+                <div class="value emerald">{{ eligible_students }}</div>
+            </div>
+
+            <div class="card">
+                <h3>Not Eligible</h3>
+                <div class="value rose">{{ not_eligible_students }}</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <div class="value">{{ total_students }}</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Attendance Logs</h3>
+                <div class="value amber">{{ today_attendance }}</div>
+            </div>
+        </div>
+
+        <!-- Exam Control & Reports -->
+        <div class="section-title">Examination Control &amp; Quick Exports</div>
+        <div class="control-grid">
+            <div class="exam-card">
+                <div>
+                    <h3>Exam Portal Status</h3>
+                    <div style="margin-top: 12px;">
+                        {% if exam_enabled %}
+                            <span class="status-badge status-on">● Exam Portal Enabled</span>
+                        {% else %}
+                            <span class="status-badge status-off">● Exam Portal Disabled</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <a href="/admin/exam/on" class="btn btn-on">Enable Exam</a>
+                    <a href="/admin/exam/off" class="btn btn-off">Disable Exam</a>
+                    <a href="/admin/upload_exam" class="btn btn-blue">Upload Exam PDF</a>
+                </div>
+            </div>
+
+            <div class="exam-card">
+                <div>
+                    <h3>Official PDF Reports</h3>
+                    <p style="color:#94a3b8; font-size:13px; margin-top:8px;">
+                        Generate downloadable PDF sheets for class eligibility or verified examination sitters.
+                    </p>
+                </div>
+                <div class="btn-row">
+                    <a href="/admin/exam_attendance" class="btn btn-blue">📝 Exam Attendance PDF</a>
+                    <a href="/attendance/report" class="btn btn-on">📊 Eligibility Report PDF</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="section-title">Visual Analytics</div>
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>Attendance by Subject</h3>
+                <canvas id="subjectChart" height="120"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>Eligibility Breakdown</h3>
+                <canvas id="eligibilityChart" height="120"></canvas>
+            </div>
+        </div>
+
+        <!-- Low Attendance Alerts -->
+        <div class="section-title">Low Attendance Alerts (&lt;70%)</div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Attendance Rate</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in low_attendance_students %}
+                    <tr>
+                        <td><strong>{{ s.student_id }}</strong></td>
+                        <td>{{ s.full_name }}</td>
+                        <td><span class="low-badge">{{ s.percentage }}%</span></td>
+                        <td><a href="/student/profile/{{ s.student_id }}" class="profile-link">View Profile &rarr;</a></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:#34d399;">
+                            ✅ All students currently meet the 70% attendance threshold.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <h2>System Overview</h2>
-    <div class="cards">
-        <div class="card">
-            <h3>Total Students</h3>
-            <div class="value">{{ total_students }}</div>
-        </div>
+    <script>
+        const subjectLabels = {{ subject_labels | tojson }};
+        const subjectValues = {{ subject_values | tojson }};
+        const eligibleCount = {{ eligible_students }};
+        const notEligibleCount = {{ not_eligible_students }};
 
-        <div class="card">
-            <h3>Attendance Records</h3>
-            <div class="value">{{ today_attendance }}</div>
-        </div>
-
-        <div class="card">
-            <h3>Current Session</h3>
-            <div class="value">{{ active_session }}</div>
-        </div>
-    </div>
-
-    <h2>Low Attendance Alerts</h2>
-    <table>
-        <tr>
-            <th>Student ID</th>
-            <th>Name</th>
-            <th>Attendance %</th>
-        </tr>
-        {% for student in low_attendance_students %}
-        <tr>
-            <td>{{ student.student_id }}</td>
-            <td>{{ student.full_name }}</td>
-            <td style="color:red; font-weight:bold;">{{ student.percentage }}%</td>
-        </tr>
-        {% endfor %}
-    </table>
-
-    <div class="exam-card">
-        <h2>Exam Control</h2>
-        {% if exam_enabled == 1 %}
-            <p class="status-on">Exam Status: ENABLED</p>
-        {% else %}
-            <p class="status-off">Exam Status: DISABLED</p>
-        {% endif %}
-        <a href="/admin/exam/on" class="btn on">Enable Exam</a>
-        <a href="/admin/exam/off" class="btn off">Disable Exam</a>
-    </div>
-
-    <h2>System Alerts</h2>
-    <div class="card">
-        <p>Students Eligible: <strong>{{ eligible_students }}</strong></p>
-        <p>Students Not Eligible: <strong>{{ not_eligible_students }}</strong></p>
-        <p>Exam Status: 
-            <strong>
-                {% if exam_enabled %}
-                    ENABLED
-                {% else %}
-                    DISABLED
-                {% endif %}
-            </strong>
-        </p>
-        <p>Active Session: <strong>{{ active_session }}</strong></p>
-    </div>
-
-    <h2>Registered Students</h2>
-    <table>
-        <tr>
-            <th>Student ID</th>
-            <th>Name</th>
-            <th>Course</th>
-            <th>Year</th>
-        </tr>
-        {% for s in students %}
-        <tr>
-            <td>{{ s.student_id }}</td>
-            <td>{{ s.full_name }}</td>
-            <td>{{ s.course }}</td>
-            <td>{{ s.year }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-
-    <h2>Exam Eligibility Overview</h2>
-    <div class="card chart-container">
-        <canvas id="eligibilityChart"></canvas>
-    </div>
-
-    <h2>Attendance Per Subject</h2>
-    <div class="card chart-container">
-        <canvas id="subjectChart"></canvas>
-    </div>
-
-    <h2>Attendance Statistics</h2>
-    <div class="card chart-container">
-        <canvas id="attendanceChart"></canvas>
-    </div>
-</div>
-
-<script>
-    // 1. Eligibility Pie Chart Initialization
-    const eligibilityCtx = document.getElementById('eligibilityChart').getContext('2d');
-    new Chart(eligibilityCtx, {
-        type: 'pie',
-        data: {
-            labels: ['Eligible', 'Not Eligible'],
-            datasets: [{
-                data: [{{ eligible_students }}, {{ not_eligible_students }}],
-                backgroundColor: ['#28a745', '#dc3545']
-            }]
-        }
-    });
-
-    // 2. Subject Records Bar Chart Initialization
-    const subjectCtx = document.getElementById('subjectChart').getContext('2d');
-    new Chart(subjectCtx, {
-        type: 'bar',
-        data: {
-            labels: {{ subject_labels|tojson if subject_labels else [] }},
-            datasets: [{
-                label: 'Attendance Records',
-                data: {{ subject_values|tojson if subject_values else [] }},
-                backgroundColor: '#17a2b8'
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
+        // Subject Attendance Bar Chart
+        new Chart(document.getElementById('subjectChart'), {
+            type: 'bar',
+            data: {
+                labels: subjectLabels.length ? subjectLabels : ['No Data'],
+                datasets: [{
+                    label: 'Total Attendance',
+                    data: subjectValues.length ? subjectValues : [0],
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: '#60a5fa',
+                    borderWidth: 1,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
                 }
             }
-        }
-    });
+        });
 
-    // 3. Metric Summary Attendance Bar Chart Initialization
-    const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
-    new Chart(attendanceCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Average', 'Highest', 'Lowest'],
-            datasets: [{
-                label: 'Attendance %',
-                data: [{{ average_attendance }}, {{ highest_attendance }}, {{ lowest_attendance }}],
-                backgroundColor: ['#007bff', '#28a745', '#dc3545']
-            }]
-        },
-        options: {
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 100
+        // Eligibility Doughnut Chart
+        new Chart(document.getElementById('eligibilityChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Eligible', 'Not Eligible'],
+                datasets: [{
+                    data: [eligibleCount, notEligibleCount],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                cutout: '68%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#cbd5e1', padding: 16 } }
                 }
             }
-        }
-    });
-</script>
+        });
+    </script>
 
 </body>
 </html>

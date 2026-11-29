@@ -2,6 +2,7 @@ import base64
 import numpy as np
 import cv2
 import os
+from datetime import datetime, timedelta
 from flask import (
     Flask,
     render_template,
@@ -29,14 +30,14 @@ from database.exam_file_queries import (
 from database.eligibility_queries import check_student_eligibility
 from database.student_queries import get_all_students
 from database.attendance_queries import mark_attendance, get_all_attendance
-from database.subject_queries import get_current_subject
-from database.exam_queries import get_exam_status, enable_exam, disable_exam
 from database.subject_queries import (
     get_all_subjects,
     add_subject,
     delete_subject,
     get_current_subject
 )
+from database.exam_queries import get_exam_status, enable_exam, disable_exam
+
 # Middleware
 from admin.auth import login_required
 
@@ -64,52 +65,149 @@ recognizer = FaceRecognizer()
 
 
 # =====================================
+# HELPER: MYSQL TIME CONVERSION
+# =====================================
+def _mysql_time_to_time(val):
+    if val is None:
+        return None
+    if isinstance(val, timedelta):
+        total_secs = int(val.total_seconds())
+        hours = (total_secs // 3600) % 24
+        minutes = (total_secs % 3600) // 60
+        seconds = total_secs % 60
+        return datetime.strptime(f"{hours}:{minutes}:{seconds}", "%H:%M:%S").time()
+    if isinstance(val, str):
+        for fmt in ("%H:%M:%S", "%H:%M"):
+            try:
+                return datetime.strptime(val.strip(), fmt).time()
+            except ValueError:
+                continue
+    return val
+
+
+# =====================================
+# HELPER: STUDENT PORTAL SCHEDULE & EXAMS DATA
+# =====================================
+def _get_student_portal_context():
+    now = datetime.now()
+    current_time = now.time()
+    today_name = now.strftime("%A")
+
+    subjects = get_all_subjects() or []
+    today_classes = []
+    weekly_classes = []
+    live_class = None
+    next_class = None
+
+    for sub in subjects:
+        start_t = _mysql_time_to_time(sub.get("start_time"))
+        end_t = _mysql_time_to_time(sub.get("end_time"))
+
+        sub_info = {
+            "subject_code": sub.get("subject_code", ""),
+            "subject_name": sub.get("subject_name", ""),
+            "day_of_week": sub.get("day_of_week", ""),
+            "start_str": start_t.strftime("%H:%M") if start_t else "--:--",
+            "end_str": end_t.strftime("%H:%M") if end_t else "--:--",
+            "start_t": start_t,
+            "end_t": end_t,
+            "status": "scheduled",
+            "is_next": False
+        }
+        weekly_classes.append(sub_info)
+
+        if str(sub.get("day_of_week", "")).strip().lower() == today_name.lower():
+            if start_t and end_t:
+                if start_t <= current_time <= end_t:
+                    sub_info["status"] = "live"
+                    live_class = sub_info
+                elif current_time < start_t:
+                    sub_info["status"] = "upcoming"
+                else:
+                    sub_info["status"] = "completed"
+            today_classes.append(sub_info)
+
+    # Sort today's classes chronologically and highlight the nearest upcoming one
+    today_classes.sort(key=lambda x: x["start_t"] or datetime.min.time())
+    for cls in today_classes:
+        if cls["status"] == "upcoming" and next_class is None:
+            cls["is_next"] = True
+            next_class = cls
+
+    # Fetch scheduled exams
+    exam_enabled = get_exam_status()
+    raw_exams = get_all_exams() or []
+    upcoming_exams = []
+
+    for ex in raw_exams:
+        ex_date = ex.get("exam_date")
+        ex_start = _mysql_time_to_time(ex.get("start_time")) if ex.get("start_time") else None
+        duration = ex.get("duration_minutes")
+
+        if ex_date and ex_start:
+            start_dt = datetime.combine(ex_date, ex_start)
+            end_dt = start_dt + timedelta(minutes=int(duration or 60))
+            schedule_str = f"{start_dt.strftime('%d %b %Y')} • {start_dt.strftime('%H:%M')} - {end_dt.strftime('%H:%M')}"
+        else:
+            schedule_str = "Open Now (No time limit)"
+
+        upcoming_exams.append({
+            "exam_title": ex.get("exam_title", "Examination"),
+            "subject_code": ex.get("subject_code", ""),
+            "minimum_percentage": ex.get("minimum_percentage", 70),
+            "schedule_str": schedule_str
+        })
+
+    return {
+        "today_name": today_name,
+        "today_classes": today_classes,
+        "weekly_classes": weekly_classes,
+        "live_class": live_class,
+        "next_class": next_class,
+        "upcoming_exams": upcoming_exams,
+        "exam_enabled": exam_enabled
+    }
+
+
+# =====================================
 # HOME
 # =====================================
 @app.route("/")
 def home():
     return render_template("index.html")
 
+
 # =====================================
-# STUDENT PAGE
+# STUDENT PORTAL
 # =====================================
 @app.route("/student")
 def student_portal():
-    return render_template(
-        "student_portal.html"
-    )
+    return render_template("student_portal.html", **_get_student_portal_context())
+
 
 # =====================================
 # STUDENT DASHBOARD
 # =====================================
 @app.route("/student_dash")
 def student_dashboard_home():
-    return render_template(
-        "student_dashboard.html"
-    )
+    return render_template("student_dashboard.html")
+
 
 @app.route("/student/attendance")
 def student_attendance():
     return render_template("student_attendance.html")
 
+
 # =====================================
 # STUDENT EXAM PAGE
 # =====================================
-@app.route(
-    "/student_exam",
-    methods=["GET", "POST"]
-)
+@app.route("/student_exam", methods=["GET", "POST"])
+@app.route("/student/exam", methods=["GET", "POST"])
 def student_exam_submit():
     if request.method == "POST":
-        student_id = request.form.get(
-            "student_id"
-        )
-        return redirect(
-            f"/exam_portal/{student_id}"
-        )
-    return render_template(
-        "student_exam.html"
-    )
+        student_id = request.form.get("student_id")
+        return redirect(f"/exam_portal/{student_id}")
+    return render_template("student_exam.html")
 
 
 # =====================================
@@ -118,10 +216,7 @@ def student_exam_submit():
 @app.route("/students")
 @login_required
 def students():
-    search = request.args.get(
-        "search",
-        ""
-    )
+    search = request.args.get("search", "")
     students_list = get_all_students()
     filtered_students = []
 
@@ -130,30 +225,16 @@ def students():
             search.lower() in student["student_id"].lower()
             or search.lower() in student["full_name"].lower()
         ):
-            report = check_student_eligibility(
-                student["student_id"]
-            )
+            report = check_student_eligibility(student["student_id"])
 
             if len(report) > 0:
-                average = sum(
-                    item["percentage"]
-                    for item in report
-                ) / len(report)
+                average = sum(item["percentage"] for item in report) / len(report)
             else:
                 average = 0
 
-            student["attendance_percentage"] = round(
-                average,
-                2
-            )
-
-            student["eligible"] = (
-                average >= 70
-            )
-
-            filtered_students.append(
-                student
-            )
+            student["attendance_percentage"] = round(average, 2)
+            student["eligible"] = average >= 70
+            filtered_students.append(student)
 
     return render_template(
         "students.html",
@@ -201,12 +282,8 @@ def admin_dashboard():
     subject_values = []
 
     for row in subject_stats:
-        subject_labels.append(
-            row["subject_code"]
-        )
-        subject_values.append(
-            row["total_attendance"]
-        )
+        subject_labels.append(row["subject_code"])
+        subject_values.append(row["total_attendance"])
 
     students_list = get_all_students()
     attendance_list = get_all_attendance()
@@ -229,15 +306,10 @@ def admin_dashboard():
     lowest_attendance = 100 if len(students_list) > 0 else 0
 
     for student in students_list:
-        report = check_student_eligibility(
-            student["student_id"]
-        )
+        report = check_student_eligibility(student["student_id"])
 
         if len(report) > 0:
-            average = sum(
-                item["percentage"]
-                for item in report
-            ) / len(report)
+            average = sum(item["percentage"] for item in report) / len(report)
         else:
             average = 0
 
@@ -304,7 +376,7 @@ def exam_off():
 
 
 # =====================================
-# LIVE FACE RECOGNITION
+# LIVE FACE RECOGNITION (CLASS ATTENDANCE)
 # =====================================
 @app.route("/api/live_recognition", methods=["POST"])
 def live_recognition():
@@ -358,34 +430,131 @@ def live_recognition():
 
 
 # =====================================
-# UPLOAD EXAM
+# VERIFY FACE & LOG EXAM ATTENDANCE
+# =====================================
+@app.route("/api/verify_exam_face", methods=["POST"])
+def verify_exam_face():
+    try:
+        data = request.get_json()
+        image_data = data.get("image")
+        expected_id = str(data.get("student_id")).strip()
+        exam_id = data.get("exam_id")
+        subject_code = data.get("subject_code")
+        is_initial = data.get("is_initial", False)
+
+        encoded = image_data.split(",")[1]
+        image_bytes = base64.b64decode(encoded)
+        np_array = np.frombuffer(image_bytes, np.uint8)
+        frame = cv2.imdecode(np_array, cv2.IMREAD_COLOR)
+
+        detected_id, score = recognizer.recognize(frame)
+
+        if detected_id is None:
+            return jsonify({
+                "verified": False,
+                "reason": "no_face",
+                "message": "No face detected! Exam closed."
+            })
+
+        if str(detected_id).strip() != expected_id:
+            return jsonify({
+                "verified": False,
+                "reason": "mismatch",
+                "message": f"Unauthorized face detected ({detected_id})! Exam closed."
+            })
+
+        # Log exam attendance on initial unlock
+        if is_initial and exam_id:
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT IGNORE INTO exam_attendance (student_id, exam_id, subject_code, status)
+                VALUES (%s, %s, %s, 'Present')
+            """, (expected_id, exam_id, subject_code))
+            conn.commit()
+            conn.close()
+
+        return jsonify({
+            "verified": True,
+            "student_id": detected_id
+        })
+
+    except Exception as e:
+        return jsonify({
+            "verified": False,
+            "reason": "error",
+            "message": f"Error: {str(e)}"
+        })
+
+
+# =====================================
+# UPLOAD EXAM (REPLACES OLD EXAM FOR SAME SUBJECT)
 # =====================================
 @app.route("/admin/upload_exam", methods=["GET", "POST"])
 @login_required
 def upload_exam():
     if request.method == "POST":
-        exam_title = request.form.get("exam_title")
-        subject_code = request.form.get("subject_code")
-        minimum_percentage = request.form.get("minimum_percentage")
+        exam_title = request.form.get("exam_title", "").strip()
+        subject_code = request.form.get("subject_code", "").strip().upper()
+        minimum_percentage = request.form.get("minimum_percentage") or 70
+
+        # Optional schedule fields (None if left blank)
+        exam_date = request.form.get("exam_date") or None
+        start_time = request.form.get("start_time") or None
+        duration_minutes = request.form.get("duration_minutes") or None
+
         pdf = request.files.get("pdf_file")
 
-        if pdf:
-            filename = pdf.filename
+        if pdf and pdf.filename:
+            # Timestamp prefix prevents browser from caching older PDFs
+            timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+            filename = f"{timestamp}_{pdf.filename}"
             pdf.save(os.path.join(app.config["UPLOAD_FOLDER"], filename))
 
             conn = get_connection()
             cursor = conn.cursor()
+
+            # Replace any previous exam uploaded for the same subject
+            cursor.execute(
+                "DELETE FROM exams WHERE UPPER(subject_code) = %s",
+                (subject_code,)
+            )
+
             cursor.execute("""
-                INSERT INTO exams (subject_code, exam_title, pdf_file, minimum_percentage)
-                VALUES (%s, %s, %s, %s)
-            """, (subject_code, exam_title, filename, minimum_percentage))
+                INSERT INTO exams (
+                    subject_code, exam_title, pdf_file, minimum_percentage,
+                    exam_date, start_time, duration_minutes
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (
+                subject_code, exam_title, filename, minimum_percentage,
+                exam_date, start_time, duration_minutes
+            ))
 
             conn.commit()
             conn.close()
-
             return redirect("/admin/dashboard")
 
     return render_template("upload_exam.html")
+
+
+# =====================================
+# ADMIN: VIEW EXAM ATTENDANCE LOGS
+# =====================================
+@app.route("/admin/exam_attendance")
+@login_required
+def admin_exam_attendance():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("""
+        SELECT ea.student_id, ea.subject_code, ea.verified_at, ea.status, e.exam_title
+        FROM exam_attendance ea
+        LEFT JOIN exams e ON ea.exam_id = e.id
+        ORDER BY ea.verified_at DESC
+    """)
+    records = cursor.fetchall()
+    conn.close()
+    return render_template("exam_attendance.html", records=records)
 
 
 # =====================================
@@ -401,67 +570,73 @@ def eligibility_report(student_id):
         report=report
     )
 
+
 # =====================================
-# EXAM PORTAL
+# EXAM PORTAL (STRICTLY FEEDS FROM ADMIN UPLOADS)
 # =====================================
 @app.route("/exam_portal/<student_id>", methods=["GET"])
 def exam_portal(student_id):
-
-    # Check whether exams are enabled
     if not get_exam_status():
-
         return render_template(
             "student_exam.html",
-            message="The administrator has not enabled any examination."
+            message="No exam available. The administrator has not enabled any examination."
         )
 
-    # Get every uploaded exam
     exams = get_all_exams()
 
     if len(exams) == 0:
-
         return render_template(
             "student_exam.html",
-            message="No examinations have been uploaded."
+            message="No exam has been uploaded by the administrator."
         )
 
     from database.eligibility_queries import check_exam_eligibility
-
+    now = datetime.now()
     exam_results = []
 
     for exam in exams:
-
         result = check_exam_eligibility(
-
             student_id,
-
             exam["subject_code"],
-
             exam["minimum_percentage"]
-
         )
 
+        exam_date = exam.get("exam_date")
+        start_t = _mysql_time_to_time(exam.get("start_time")) if exam.get("start_time") else None
+        duration = int(exam["duration_minutes"]) if exam.get("duration_minutes") else None
+
+        # Enforce schedule only if admin set date & start_time; otherwise open immediately
+        if exam_date and start_t:
+            start_dt = datetime.combine(exam_date, start_t)
+            end_dt = start_dt + timedelta(minutes=duration or 60)
+
+            if now < start_dt:
+                time_status = "upcoming"
+            elif now > end_dt:
+                time_status = "expired"
+            else:
+                time_status = "active"
+
+            schedule_label = f"{start_dt.strftime('%Y-%m-%d %H:%M')} – {end_dt.strftime('%H:%M')} ({duration or 60} mins)"
+        else:
+            time_status = "active"
+            schedule_label = "Open (No time restriction set)"
+
         exam_results.append({
-
             "exam": exam,
-
             "eligible": result["eligible"],
-
             "attendance": result["attendance_percentage"],
-
-            "required": result["required_percentage"]
-
+            "required": result["required_percentage"],
+            "time_status": time_status,
+            "schedule_label": schedule_label
         })
 
     return render_template(
-
         "exam_portal.html",
-
         student_id=student_id,
-
         exams=exam_results
-
     )
+
 
 # =====================================
 # STUDENT EXAM PORTAL (FIRST VERSION)
@@ -473,8 +648,9 @@ def student_exam_status():
         return "Admin has not posted an exam yet."
     return render_template("student_exam_verification.html")
 
+
 # =====================================
-# DOWNLOAD PDF
+# SERVE PDF INLINE
 # =====================================
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
@@ -498,6 +674,7 @@ def attendance():
 @login_required
 def register():
     return render_template("register_student.html")
+
 
 @app.route("/register_student", methods=["POST"])
 @login_required
@@ -542,10 +719,7 @@ def register_student():
 @login_required
 def subjects():
     subjects_list = get_all_subjects()
-    return render_template(
-        "subjects.html",
-        subjects=subjects_list
-    )
+    return render_template("subjects.html", subjects=subjects_list)
 
 
 # =====================================
@@ -590,17 +764,11 @@ def attendance_report():
     report = []
 
     for student in students_list:
-        eligibility = check_student_eligibility(
-            student["student_id"]
-        )
+        eligibility = check_student_eligibility(student["student_id"])
 
         average = 0
-
         if len(eligibility) > 0:
-            average = sum(
-                item["percentage"]
-                for item in eligibility
-            ) / len(eligibility)
+            average = sum(item["percentage"] for item in eligibility) / len(eligibility)
 
         report.append({
             "student_id": student["student_id"],
@@ -610,10 +778,7 @@ def attendance_report():
             "eligible": average >= 70
         })
 
-    return render_template(
-        "attendance_report.html",
-        report=report
-    )
+    return render_template("attendance_report.html", report=report)
 
 
 # =====================================
@@ -665,6 +830,7 @@ def student_profile(student_id):
 def student_profile_short(student_id):
     return redirect(url_for("student_profile", student_id=student_id))
 
+
 # =====================================
 # STUDENT DASHBOARD SPECIFIC VIEW
 # =====================================
@@ -689,32 +855,19 @@ def student_dashboard_view(student_id):
         eligible=eligible
     )
 
+
 # =====================================
 # STUDENT EXAM PAGE (SECOND VERSION)
 # =====================================
-@app.route(
-    "/student/exam/check",
-    methods=["GET", "POST"]
-)
+@app.route("/student/exam/check", methods=["GET", "POST"])
 def student_exam_details():
-
     if request.method == "POST":
-
-        student_id = request.form.get(
-            "student_id"
-        )
-
-        return redirect(
-            url_for(
-                "exam_portal",
-                student_id=student_id
-            )
-        )
+        student_id = request.form.get("student_id")
+        return redirect(url_for("exam_portal", student_id=student_id))
 
     exam_enabled = get_exam_status()
 
     if not exam_enabled:
-
         return render_template(
             "student_exam.html",
             message="Admin has not enabled any exam."
@@ -723,15 +876,13 @@ def student_exam_details():
     exam = get_latest_exam()
 
     if not exam:
-
         return render_template(
             "student_exam.html",
             message="No exam has been uploaded yet."
         )
 
-    return render_template(
-        "student_exam_verification.html"
-    )
+    return render_template("student_exam_verification.html")
+
 
 # =====================================
 # TEST ROUTE

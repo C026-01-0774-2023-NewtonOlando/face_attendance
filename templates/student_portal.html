@@ -1,61 +1,585 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Student Portal</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | Face Attendance AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-
-        body{
-            font-family:Arial;
-            background:#f4f6f9;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            height:100vh;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        .card{
-
-            background:white;
-            padding:40px;
-            border-radius:12px;
-            text-align:center;
-            width:400px;
-
+        body {
+            background-color: #060b19;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.14) 0px, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding-bottom: 60px;
         }
 
-        .btn{
-
-            display:block;
-            margin:20px 0;
-            padding:15px;
-            background:#007bff;
-            color:white;
-            text-decoration:none;
-            border-radius:8px;
-
+        /* Top Navbar */
+        .navbar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .brand h2 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .brand span {
+            font-size: 12px;
+            color: #60a5fa;
+            font-weight: 600;
+            display: block;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .live-clock {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1240px;
+            margin: 32px auto 0;
+            padding: 0 24px;
+        }
+
+        /* Hero Alert Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.85));
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 22px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-banner.live {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.6), rgba(15, 23, 42, 0.85));
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+        }
+
+        .pill-live {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .pill-next {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .dot-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+
+        .hero-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hero-sub {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* Primary Action Cards */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+            margin-bottom: 32px;
+        }
+
+        .action-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .icon-blue { background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(59, 130, 246, 0.35); }
+        .icon-green { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.35); }
+
+        .action-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .action-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 8px 20px -5px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 8px 20px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Content Grid (Classes + Exams) */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 24px;
+        }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .panel-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .tab-group {
+            display: flex;
+            gap: 6px;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Class & Exam Items */
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-row {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .item-row.highlight-live {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(6, 78, 59, 0.25);
+        }
+
+        .item-row.highlight-next {
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(30, 58, 138, 0.25);
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .item-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .code-tag {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .status-tag {
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .tag-live { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .tag-next { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+        .tag-done { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+        .tag-exam { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        .empty-box {
+            text-align: center;
+            padding: 32px 16px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .navbar { padding: 14px 20px; }
+        }
     </style>
 </head>
+
 <body>
 
-<div class="card">
+    <!-- Top Bar -->
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+            <div>
+                <h2>Face Attendance AI</h2>
+                <span>Student Portal</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="live-clock" id="liveClock">Loading time...</div>
+            <a href="/" class="nav-link">Home</a>
+        </div>
+    </nav>
 
-    <h1>Student Portal</h1>
+    <div class="container">
 
-    <a
-        href="/student/attendance"
-        class="btn"
-    >
-        Take Class
-    </a>
+        <!-- Smart Live / Up-Next Banner -->
+        {% if live_class %}
+        <div class="hero-banner live">
+            <div>
+                <div class="pill pill-live"><span class="dot-pulse"></span> Class In Session Now</div>
+                <div class="hero-title">{{ live_class.subject_code }} — {{ live_class.subject_name }}</div>
+                <div class="hero-sub">Scheduled today from <strong>{{ live_class.start_str }}</strong> to <strong>{{ live_class.end_str }}</strong>. Mark your biometric attendance now.</div>
+            </div>
+            <a href="/student/attendance" class="btn btn-green">📸 Take Class Now &rarr;</a>
+        </div>
+        {% elif next_class %}
+        <div class="hero-banner">
+            <div>
+                <div class="pill pill-next">⏳ Coming Up Next Today ({{ today_name }})</div>
+                <div class="hero-title">{{ next_class.subject_code }} — {{ next_class.subject_name }}</div>
+                <div class="hero-sub">Starts at <strong>{{ next_class.start_str }}</strong> &ndash; {{ next_class.end_str }}. Be ready for facial check-in.</div>
+            </div>
+            <a href="/student/attendance" class="btn btn-blue">Open Attendance Camera</a>
+        </div>
+        {% else %}
+        <div class="hero-banner">
+            <div>
+                <div class="pill pill-next">📅 {{ today_name }} Schedule</div>
+                <div class="hero-title">No More Classes Scheduled Today</div>
+                <div class="hero-sub">Check your full weekly timetable or upcoming examinations below.</div>
+            </div>
+            <a href="/student/exam/check" class="btn btn-green">Go to Exam Portal</a>
+        </div>
+        {% endif %}
 
-    <a href="/student/exam/check" class="btn">
-        Take Exam
-    </a>
+        <!-- Primary Action Cards -->
+        <div class="action-grid">
+            <div class="action-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-blue">📸</div>
+                        <span class="status-tag tag-next">Biometric Check-In</span>
+                    </div>
+                    <h3>Take Class</h3>
+                    <p>Launch the live facial recognition camera to automatically log your attendance for the active class session.</p>
+                </div>
+                <a href="/student/attendance" class="btn btn-blue">Take Class &rarr;</a>
+            </div>
 
-</div>
+            <div class="action-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-green">📝</div>
+                        {% if exam_enabled %}
+                            <span class="status-tag tag-live">Portal Active</span>
+                        {% else %}
+                            <span class="status-tag tag-done">Portal Standby</span>
+                        {% endif %}
+                    </div>
+                    <h3>Take Exam</h3>
+                    <p>Verify your attendance eligibility and unlock proctored examination papers using real-time face verification.</p>
+                </div>
+                <a href="/student/exam/check" class="btn btn-green">Take Exam &rarr;</a>
+            </div>
+        </div>
+
+        <!-- Schedule & Exams Grid -->
+        <div class="content-grid">
+
+            <!-- Timetable Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>📚 Class Schedule</h3>
+                    <div class="tab-group">
+                        <button class="tab-btn active" id="tab-today" onclick="switchTab('today')">Today ({{ today_name }})</button>
+                        <button class="tab-btn" id="tab-week" onclick="switchTab('week')">Full Week</button>
+                    </div>
+                </div>
+
+                <!-- Today's Classes -->
+                <div id="view-today" class="list-stack">
+                    {% for c in today_classes %}
+                    <div class="item-row {% if c.status == 'live' %}highlight-live{% elif c.is_next %}highlight-next{% endif %}">
+                        <div>
+                            <div class="item-title">
+                                <span class="code-tag">{{ c.subject_code }}</span>{{ c.subject_name }}
+                            </div>
+                            <div class="item-meta">🕒 {{ c.start_str }} &ndash; {{ c.end_str }}</div>
+                        </div>
+                        {% if c.status == 'live' %}
+                            <span class="status-tag tag-live">● Live Now</span>
+                        {% elif c.is_next %}
+                            <span class="status-tag tag-next">Up Next</span>
+                        {% elif c.status == 'upcoming' %}
+                            <span class="status-tag tag-next">Upcoming</span>
+                        {% else %}
+                            <span class="status-tag tag-done">Completed</span>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="empty-box">No classes scheduled for {{ today_name }}. Switch to <strong>Full Week</strong> to view your timetable.</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Weekly Timetable -->
+                <div id="view-week" class="list-stack" style="display:none;">
+                    {% for c in weekly_classes %}
+                    <div class="item-row">
+                        <div>
+                            <div class="item-title">
+                                <span class="code-tag">{{ c.subject_code }}</span>{{ c.subject_name }}
+                            </div>
+                            <div class="item-meta">📅 {{ c.day_of_week }} &bull; 🕒 {{ c.start_str }} &ndash; {{ c.end_str }}</div>
+                        </div>
+                        <span class="status-tag tag-done">{{ c.day_of_week[:3] }}</span>
+                    </div>
+                    {% else %}
+                    <div class="empty-box">No subjects have been added to the timetable yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Scheduled Exams Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>🗓️ Scheduled Examinations</h3>
+                    <span class="status-tag tag-exam">{{ upcoming_exams|length }} Listed</span>
+                </div>
+
+                <div class="list-stack">
+                    {% for ex in upcoming_exams %}
+                    <div class="item-row">
+                        <div>
+                            <div class="item-title">{{ ex.exam_title }}</div>
+                            <div class="item-meta">
+                                <span class="code-tag">{{ ex.subject_code }}</span>
+                                {{ ex.schedule_str }}
+                            </div>
+                            <div class="item-meta">Min Attendance Required: <strong>{{ ex.minimum_percentage }}%</strong></div>
+                        </div>
+                        <a href="/student/exam/check" class="status-tag tag-live" style="text-decoration:none;">Access &rarr;</a>
+                    </div>
+                    {% else %}
+                    <div class="empty-box">No examinations have been scheduled by the administrator yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Live Digital Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveClock").innerText = now.toLocaleDateString('en-GB', {
+                weekday: 'short', day: '2-digit', month: 'short'
+            }) + " • " + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Toggle Today vs Full Week timetable
+        function switchTab(tab) {
+            document.getElementById("view-today").style.display = tab === "today" ? "flex" : "none";
+            document.getElementById("view-week").style.display = tab === "week" ? "flex" : "none";
+            document.getElementById("tab-today").classList.toggle("active", tab === "today");
+            document.getElementById("tab-week").classList.toggle("active", tab === "week");
+        }
+    </script>
 
 </body>
+
 </html>

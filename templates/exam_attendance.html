@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Attendance Records | Admin</title>
+
+    <!-- jsPDF & AutoTable for Official PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #2563eb;
+            --sidebar-bg: #0f172a;
+            --bg-main: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #60a5fa;
+            margin-bottom: 35px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            margin: 6px 0;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--primary-light);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .sidebar-footer a {
+            color: #f87171;
+        }
+
+        .sidebar-footer a:hover {
+            background: #7f1d1d;
+            color: white;
+        }
+
+        /* Main */
+        .main {
+            margin-left: 250px;
+            flex: 1;
+            padding: 32px 36px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .kpi-value.green { color: var(--success); }
+        .kpi-value.blue { color: var(--primary-light); }
+        .kpi-value.purple { color: #7c3aed; }
+
+        /* Controls Bar */
+        .controls-bar {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 12px 12px 0 0;
+            border: 1px solid var(--border);
+            border-bottom: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .search-input,
+        .filter-select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            background: #f8fafc;
+            color: var(--text-dark);
+        }
+
+        .search-input {
+            width: 260px;
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            border-color: var(--primary-light);
+            background: white;
+        }
+
+        .record-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 0 0 12px 12px;
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 14px 18px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .subject-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 99px;
+            background: var(--success-bg);
+            color: var(--success);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-dark);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .btn-sm:hover {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">Face Attendance AI</div>
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/students">Students</a>
+        <a href="/attendance">Class Attendance</a>
+        <a href="/admin/exam_attendance" class="active">Exam Attendance</a>
+        <a href="/attendance/report">Eligibility Reports</a>
+        <a href="/admin/subjects">Subjects</a>
+        <div class="sidebar-footer">
+            <a href="/admin/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="page-header">
+            <div>
+                <h1>Exam Attendance Records</h1>
+                <div class="page-subtitle">Biometrically verified examination sitters &bull; Updated <span id="live-date"></span></div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+                <button class="btn btn-primary" onclick="exportExamPDF()">Download Exam PDF Report</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Exam Check-Ins</div>
+                <div class="kpi-value green" id="kpi-total">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Unique Students</div>
+                <div class="kpi-value blue" id="kpi-students">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Exams Covered</div>
+                <div class="kpi-value purple" id="kpi-exams">0</div>
+            </div>
+        </div>
+
+        <div class="controls-bar">
+            <div class="filter-group">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search Student ID, Exam, or Subject..." onkeyup="filterTable()">
+                <select id="examFilter" class="filter-select" onchange="filterTable()">
+                    <option value="all">All Examinations</option>
+                </select>
+            </div>
+            <div class="record-count" id="recordCount">Showing 0 records</div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Exam Title</th>
+                        <th>Subject Code</th>
+                        <th>Verified At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr class="exam-row"
+                        data-id="{{ r.student_id }}"
+                        data-title="{{ r.exam_title or 'Examination' }}"
+                        data-subject="{{ r.subject_code }}"
+                        data-time="{{ r.verified_at }}"
+                        data-status="{{ r.status }}">
+                        <td><b>{{ r.student_id }}</b></td>
+                        <td>{{ r.exam_title or 'Examination' }}</td>
+                        <td><span class="subject-pill">{{ r.subject_code }}</span></td>
+                        <td>{{ r.verified_at }}</td>
+                        <td><span class="badge">{{ r.status }}</span></td>
+                        <td>
+                            <button class="btn-sm" onclick="exportStudentSlip('{{ r.student_id }}', '{{ r.exam_title or 'Examination' }}', '{{ r.subject_code }}', '{{ r.verified_at }}', '{{ r.status }}')">
+                                PDF Slip
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="empty-state" id="emptyState">No exam attendance records found.</div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("live-date").innerText = new Date().toLocaleDateString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        function populateExams() {
+            const select = document.getElementById("examFilter");
+            const exams = new Set();
+            document.querySelectorAll(".exam-row").forEach(row => {
+                if (row.dataset.title) exams.add(row.dataset.title);
+            });
+            Array.from(exams).sort().forEach(title => {
+                const opt = document.createElement("option");
+                opt.value = title;
+                opt.textContent = title;
+                select.appendChild(opt);
+            });
+        }
+
+        function filterTable() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const examVal = document.getElementById("examFilter").value;
+            const rows = document.querySelectorAll(".exam-row");
+
+            let visibleCount = 0;
+            const uniqueStudents = new Set();
+            const uniqueExams = new Set();
+
+            rows.forEach(row => {
+                const id = row.dataset.id.toLowerCase();
+                const title = row.dataset.title;
+                const subject = row.dataset.subject.toLowerCase();
+
+                const matchesSearch = id.includes(query) || title.toLowerCase().includes(query) || subject.includes(query);
+                const matchesExam = examVal === "all" || title === examVal;
+
+                if (matchesSearch && matchesExam) {
+                    row.style.display = "";
+                    visibleCount++;
+                    uniqueStudents.add(row.dataset.id);
+                    uniqueExams.add(title);
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            document.getElementById("kpi-total").innerText = visibleCount;
+            document.getElementById("kpi-students").innerText = uniqueStudents.size;
+            document.getElementById("kpi-exams").innerText = uniqueExams.size;
+            document.getElementById("recordCount").innerText = `Showing ${visibleCount} of ${rows.length} records`;
+            document.getElementById("emptyState").style.display = visibleCount === 0 ? "block" : "none";
+        }
+
+        // Generate Official Exam Attendance PDF (respects active filter)
+        function exportExamPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const now = new Date().toLocaleString();
+            const selectedExam = document.getElementById("examFilter").value;
+            const subtitle = selectedExam === "all" ? "All Examinations" : `Exam: ${selectedExam}`;
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 32, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(17);
+            doc.setFont("helvetica", "bold");
+            doc.text("OFFICIAL EXAMINATION ATTENDANCE SHEET", 14, 15);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text(`${subtitle}  |  Generated: ${now}`, 14, 24);
+
+            const total = document.getElementById("kpi-total").innerText;
+            const students = document.getElementById("kpi-students").innerText;
+            doc.setTextColor(15, 23, 42);
+            doc.text(`Total Verified Sitters: ${total}    |    Unique Students: ${students}`, 14, 42);
+
+            const tableData = [];
+            document.querySelectorAll(".exam-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    tableData.push([
+                        row.dataset.id,
+                        row.dataset.title,
+                        row.dataset.subject,
+                        row.dataset.time,
+                        row.dataset.status
+                    ]);
+                }
+            });
+
+            doc.autoTable({
+                startY: 48,
+                head: [['Student ID', 'Exam Title', 'Subject Code', 'Verified At', 'Status']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+                styles: { fontSize: 9, cellPadding: 4 }
+            });
+
+            const finalY = doc.lastAutoTable.finalY + 22;
+            if (finalY < 270) {
+                doc.setDrawColor(150);
+                doc.line(14, finalY, 85, finalY);
+                doc.line(125, finalY, 196, finalY);
+                doc.setFontSize(9);
+                doc.setTextColor(100);
+                doc.text("Chief Invigilator / Lecturer Signature", 14, finalY + 5);
+                doc.text("Date & Official Stamp", 125, finalY + 5);
+            }
+
+            doc.save(`Exam_Attendance_${new Date().toISOString().slice(0, 10)}.pdf`);
+        }
+
+        // Generate Individual Student Exam Verification Slip
+        function exportStudentSlip(id, title, subject, time, status) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, 210, 30, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("EXAMINATION ATTENDANCE SLIP", 14, 15);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "normal");
+            doc.text("Biometric Face Recognition Verification Record", 14, 23);
+
+            doc.autoTable({
+                startY: 42,
+                head: [['Field', 'Verification Details']],
+                body: [
+                    ['Student ID', id],
+                    ['Examination', title],
+                    ['Subject Code', subject],
+                    ['Verified Timestamp', time],
+                    ['Attendance Status', status]
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [37, 99, 235] },
+                styles: { fontSize: 11, cellPadding: 6 }
+            });
+
+            const y = doc.lastAutoTable.finalY + 24;
+            doc.setDrawColor(150);
+            doc.line(14, y, 85, y);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text("Invigilator Signature", 14, y + 5);
+
+            doc.save(`Exam_Slip_${id}.pdf`);
+        }
+
+        function exportCSV() {
+            let csv = "Student ID,Exam Title,Subject Code,Verified At,Status\n";
+            document.querySelectorAll(".exam-row").forEach(row => {
+                if (row.style.display !== "none") {
+                    csv += `"${row.dataset.id}","${row.dataset.title}","${row.dataset.subject}","${row.dataset.time}","${row.dataset.status}"\n`;
+                }
+            });
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Exam_Attendance_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+        }
+
+        window.onload = function () {
+            populateExams();
+            filterTable();
+        };
+    </script>
+
+</body>
+</html>
