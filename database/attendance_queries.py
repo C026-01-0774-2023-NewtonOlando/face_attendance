@@ -1,4 +1,33 @@
 from database.db import get_connection
+from datetime import datetime, timedelta
+
+LATE_GRACE_MINUTES = 15
+
+
+def _is_late(subject_code, today):
+    from database.subject_queries import get_all_subjects
+    subjects = get_all_subjects()
+    for sub in subjects:
+        if sub["subject_code"] == subject_code:
+            start_time = sub.get("start_time")
+            if start_time is None:
+                return False
+            if isinstance(start_time, timedelta):
+                total_secs = int(start_time.total_seconds())
+                hours = (total_secs // 3600) % 24
+                minutes = (total_secs % 3600) // 60
+                start_str = f"{hours:02d}:{minutes:02d}:00"
+            elif isinstance(start_time, str):
+                start_str = start_time
+            else:
+                start_str = start_time.strftime("%H:%M:%S")
+            try:
+                class_start = datetime.strptime(f"{today} {start_str}", "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                return False
+            late_cutoff = class_start + timedelta(minutes=LATE_GRACE_MINUTES)
+            return datetime.now() > late_cutoff
+    return False
 
 
 # =========================
@@ -9,44 +38,114 @@ def mark_attendance(student_id, subject_code):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # prevent duplicate attendance per day
+    now = datetime.now()
+    today = now.date()
+    now_time = now.time().replace(microsecond=0)
+
+    late = _is_late(subject_code, today)
+    status = "Late" if late else "Present"
+
+    # Check if a record already exists (e.g. pre-marked Absent)
     cursor.execute("""
-        SELECT id
+        SELECT id, status
         FROM attendance
         WHERE student_id=%s
         AND subject_code=%s
-        AND attendance_date=CURDATE()
-    """, (student_id, subject_code))
+        AND attendance_date=%s
+    """, (student_id, subject_code, today))
 
     existing = cursor.fetchone()
 
     if existing:
-        conn.close()
-        return False
-
-    cursor.execute("""
-        INSERT INTO attendance
-        (
-            student_id,
-            subject_code,
-            attendance_date,
-            attendance_time,
-            status
-        )
-        VALUES
-        (
-            %s,
-            %s,
-            CURDATE(),
-            CURTIME(),
-            'Present'
-        )
-    """, (student_id, subject_code))
+        cursor.execute("""
+            UPDATE attendance
+            SET attendance_time=%s, status=%s
+            WHERE id=%s
+        """, (now_time, status, existing["id"]))
+    else:
+        cursor.execute("""
+            INSERT INTO attendance
+            (
+                student_id,
+                subject_code,
+                attendance_date,
+                attendance_time,
+                status
+            )
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            )
+        """, (student_id, subject_code, today, now_time, status))
 
     conn.commit()
     conn.close()
 
     return True
+
+
+# =========================
+# MARK ABSENT STUDENTS FOR A CLASS
+# =========================
+def mark_absent_students(subject_code, attendance_date):
+
+    from database.student_queries import get_all_students
+
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    students = get_all_students()
+
+    for student in students:
+        student_id = student["student_id"]
+
+        cursor.execute("""
+            SELECT id
+            FROM attendance
+            WHERE student_id=%s
+            AND subject_code=%s
+            AND attendance_date=%s
+        """, (student_id, subject_code, attendance_date))
+
+        if cursor.fetchone():
+            continue
+
+        cursor.execute("""
+            INSERT INTO attendance
+            (
+                student_id,
+                subject_code,
+                attendance_date,
+                attendance_time,
+                status
+            )
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            )
+        """, (student_id, subject_code, attendance_date, "00:00:00", "Absent"))
+
+    conn.commit()
+    conn.close()
+
+    return True
+
+
+# =========================
+# CLOSE CLASS SESSION
+# =========================
+def close_class(subject_code):
+
+    today = datetime.now().date()
+    return mark_absent_students(subject_code, today)
 
 
 # =========================
@@ -132,7 +231,7 @@ def get_total_classes(subject_code):
 
 
 # =========================
-# CLASSES ATTENDED BY STUDENT
+# CLASSES ATTENDED BY STUDENT (Present only)
 # =========================
 def get_student_classes(student_id, subject_code):
 
@@ -144,6 +243,7 @@ def get_student_classes(student_id, subject_code):
         FROM attendance
         WHERE student_id=%s
         AND subject_code=%s
+        AND status='Present'
     """, (student_id, subject_code))
 
     total = cursor.fetchone()[0]

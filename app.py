@@ -29,7 +29,7 @@ from database.exam_file_queries import (
 )
 from database.eligibility_queries import check_student_eligibility
 from database.student_queries import get_all_students
-from database.attendance_queries import mark_attendance, get_all_attendance
+from database.attendance_queries import mark_attendance, get_all_attendance, mark_absent_students, close_class
 from database.subject_queries import (
     get_all_subjects,
     add_subject,
@@ -419,6 +419,35 @@ def live_recognition():
             "subject_code": subject["subject_code"],
             "subject_name": subject["subject_name"],
             "score": float(score)
+        })
+
+    except Exception as e:
+        print(e)
+        return jsonify({
+            "status": "error",
+            "message": str(e)
+        })
+
+
+# =====================================
+# CLOSE CLASS SESSION (MARK ABSENT STUDENTS)
+# =====================================
+@app.route("/api/close_class", methods=["POST"])
+@login_required
+def close_class_route():
+    try:
+        data = request.get_json()
+        subject_code = data.get("subject_code")
+
+        if not subject_code:
+            return jsonify({"status": "error", "message": "subject_code required"})
+
+        close_class(subject_code)
+
+        return jsonify({
+            "status": "class_closed",
+            "subject_code": subject_code,
+            "message": "Absent students marked for today's class"
         })
 
     except Exception as e:

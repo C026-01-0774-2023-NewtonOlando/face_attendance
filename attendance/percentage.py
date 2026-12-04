@@ -12,9 +12,9 @@ def calculate_percentage(
 
     cursor.execute(
         """
-        SELECT COUNT(*)
+        SELECT COUNT(DISTINCT attendance_date)
 
-        FROM class_sessions
+        FROM attendance
 
         WHERE subject_code=%s
         """,
