@@ -2,6 +2,8 @@ import base64
 import numpy as np
 import cv2
 import os
+import threading
+import time
 from datetime import datetime, timedelta
 from flask import (
     Flask,
@@ -62,6 +64,55 @@ if not os.path.exists(UPLOAD_FOLDER):
 # LOAD RECOGNIZER
 # =====================================
 recognizer = FaceRecognizer()
+
+# Track processed (subject_code, date) pairs to avoid redundant absent marking
+_processed_absent = set()
+
+
+def _auto_mark_absent():
+    """Background thread: marks Absent for students who didn't sign in
+    once a scheduled class time has passed."""
+    while True:
+        try:
+            from database.subject_queries import get_all_subjects
+            now = datetime.now()
+            today = now.date()
+            current_time = now.time()
+            today_name = now.strftime("%A")
+
+            subjects = get_all_subjects() or []
+
+            for sub in subjects:
+                subject_code = sub.get("subject_code")
+                day_of_week = sub.get("day_of_week")
+                start_t = _mysql_time_to_time(sub.get("start_time"))
+                end_t = _mysql_time_to_time(sub.get("end_time"))
+
+                if not day_of_week or not start_t or not end_t:
+                    continue
+
+                key = (subject_code, str(today))
+                if key in _processed_absent:
+                    continue
+
+                # Only process classes scheduled for today
+                if str(day_of_week).strip().lower() != today_name.lower():
+                    continue
+
+                # Class time has passed -> mark absent students
+                if current_time > end_t:
+                    mark_absent_students(subject_code, today)
+                    _processed_absent.add(key)
+
+        except Exception as e:
+            print(f"Auto absent error: {e}")
+
+        time.sleep(60)
+
+
+# Start automatic absent-marking background thread
+absent_thread = threading.Thread(target=_auto_mark_absent, daemon=True)
+absent_thread.start()
 
 
 # =====================================
